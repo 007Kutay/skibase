@@ -1,68 +1,38 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ACTION } from './ui.jsx';
-
-const CATEGORIES = ['Performans', 'Tasarım ve kullanım', 'Hatalı veri', 'Yeni özellik', 'Diğer'];
+import { CATEGORIES, buildFeedbackPayload, feedbackAvailable, sendFeedback } from './feedbackService.js';
 
 export default function Feedback() {
   const [category, setCategory] = useState('Performans');
   const [rating, setRating] = useState(null);
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
-  const [availability, setAvailability] = useState('checking');
   const [state, setState] = useState('idle');
   const [notice, setNotice] = useState('');
-  const requestId = useRef(null);
-  const check = useCallback(async signal => {
-    setAvailability('checking');
-    try {
-      const response = await fetch('/api/feedback', { signal: signal ?? AbortSignal.timeout(5000), cache: 'no-store' });
-      const data = await response.json();
-      setAvailability(response.ok && data.available === true ? 'ready' : 'unavailable');
-    } catch {
-      if (!signal?.aborted) setAvailability('unavailable');
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    const timer = setTimeout(() => setAvailability(prev => prev === 'checking' ? 'unavailable' : prev), 6100);
-    check(controller.signal);
-    return () => { clearTimeout(timeout); clearTimeout(timer); controller.abort(); };
-  }, [check]);
+  const availability = feedbackAvailable() ? 'ready' : 'unavailable';
 
   async function submit(event) {
     event.preventDefault();
-    if (state === 'sending' || availability !== 'ready' || message.trim().length < 10) return;
-    requestId.current ??= crypto.randomUUID();
+    if (state === 'sending' || availability !== 'ready' || website) return;
+    const payload = buildFeedbackPayload({ category, rating, message });
+    if (!payload) return;
     setState('sending');
     setNotice('');
     try {
-      const response = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requestId: requestId.current, category, rating, message: message.trim(), website }),
-        signal: AbortSignal.timeout(10000),
-      });
-      const result = await response.json();
-      if (!response.ok || result.saved !== true) {
-        if (response.status === 503) setAvailability('unavailable');
-        throw new Error(response.status === 429 ? 'Şu anda çok fazla geri bildirim alınıyor. Biraz sonra yeniden dene.' : 'Geri bildirim kaydedilemedi. Metnin korunuyor; tekrar deneyebilirsin.');
-      }
+      const result = await sendFeedback(payload);
+      if (!result.ok) throw new Error(result.status === 429 ? 'Şu anda çok fazla geri bildirim alınıyor. Biraz sonra yeniden dene.' : 'Geri bildirim gönderilemedi. Metnin korunuyor; tekrar deneyebilirsin.');
       setState('success');
       setMessage('');
       setRating(null);
-      requestId.current = null;
-      setNotice('Teşekkürler! Geri bildirimin kaydedildi.');
+      setNotice('Teşekkürler! Geri bildirimin gönderildi.');
     } catch (error) {
       setState('error');
-      setNotice(error.name === 'TimeoutError' ? 'Sunucu yanıtı gecikti. Metnin korunuyor; tekrar deneyebilirsin.' : error.message === 'Failed to fetch' ? 'Bağlantı kurulamadı. Metnin korunuyor.' : error instanceof SyntaxError ? 'Sunucudan geçerli bir yanıt alınamadı. Metnin korunuyor.' : error.message);
+      setNotice(error.name === 'TimeoutError' ? 'Sunucu yanıtı gecikti. Metnin korunuyor; tekrar deneyebilirsin.' : error.message === 'Failed to fetch' ? 'Bağlantı kurulamadı. Metnin korunuyor.' : error.message);
     }
   }
 
   function edit(setter, value) {
     setter(value);
-    requestId.current = null;
     if (state !== 'sending') { setState('idle'); setNotice(''); }
   }
 
@@ -98,12 +68,9 @@ export default function Feedback() {
           <div className="sr-only" aria-hidden="true"><label htmlFor="feedback-website">Web sitesi</label><input id="feedback-website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)}/></div>
         </fieldset>
         <div className="privacy-note">
-          Ad, e-posta veya hesap bilgisi istemiyoruz. Geri bildirim kaydına IP adresi ya da tarayıcı bilgisi eklenmez; barındırma sağlayıcıları teknik erişim günlükleri tutabilir.
+          Ad, e-posta veya hesap bilgisi istemiyoruz. Mesajın yalnızca konu ve puanla birlikte, Web3Forms üzerinden SkiBase geliştiricisinin e-postasına iletilir. Web3Forms gibi hizmet sağlayıcılar teknik erişim günlükleri tutabilir.
         </div>
-        {availability !== 'ready' && <div className="warning-text" role="status">
-          {availability === 'checking' ? 'Geri bildirim servisi kontrol ediliyor…' : 'Geri bildirim servisi şu anda kayıt kabul etmiyor. Mesajın gönderilmedi.'}
-          {availability === 'unavailable' && <button type="button" className="ml-2 underline" onClick={() => check()}>Yeniden kontrol et</button>}
-        </div>}
+        {availability !== 'ready' && <div className="warning-text" role="status">Geri bildirim servisi henüz bağlanmadı. Mesaj gönderilemez.</div>}
         {notice && <p className={state==='success'?'success-text':'warning-text'} role={state === 'error' ? 'alert' : 'status'}>{notice}</p>}
         <button className={`${ACTION} primary-action w-full sm:w-auto`} type="submit" disabled={availability !== 'ready' || state === 'sending' || message.trim().length < 10}>{state === 'sending' ? 'Gönderiliyor…' : 'Anonim olarak gönder'}</button>
       </form>
