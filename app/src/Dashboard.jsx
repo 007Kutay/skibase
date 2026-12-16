@@ -3,6 +3,7 @@ import useResortWeather from './useResortWeather.js';
 import Explore, { ACTION, PisteSources, WeatherSource } from './Explore.jsx';
 import SkiMatch from './SkiMatch.jsx';
 import { suggestEquipment } from './resortModel.js';
+import { MapErrorBoundary } from './MapFallback.jsx';
 import resortsData from './resorts.json';
 const ResortMap = lazy(() => import('./ResortMap.jsx'));
 
@@ -501,7 +502,7 @@ export default function Dashboard() {
               <p className="text-xs text-amber-200 my-3">Pist ve lift işletme durumu doğrulanmadı. Aşağıdaki harita merkez konumunu gösterir; resmî pist haritası değildir.</p>
               <div className="mb-3"><PisteSources resort={selectedResort}/></div>
               <div className="h-[190px] lg:h-[260px]">
-                <Suspense fallback={<p className="text-sm text-white/70 p-4">Konum haritası yükleniyor…</p>}><ResortMap lat={selectedResort.lat} lon={selectedResort.lon} name={selectedResort.name} height="100%" /></Suspense>
+                <MapErrorBoundary key={selectedResort.id} lat={selectedResort.lat} lon={selectedResort.lon} name={selectedResort.name} height="100%"><Suspense fallback={<p className="text-sm text-white/70 p-4">Konum haritası yükleniyor…</p>}><ResortMap lat={selectedResort.lat} lon={selectedResort.lon} name={selectedResort.name} height="100%" /></Suspense></MapErrorBoundary>
               </div>
 
               {slopeGuide && (
