@@ -1,6 +1,6 @@
-# SkiBase uygulaması
+# SkiBase app
 
-Ana dokümantasyon ve MVP kapsamı: [repo README](../README.md).
+Main documentation: [README (English)](../README.md) · [README (Türkçe)](../README.tr.md)
 
 ```bash
 npm ci
@@ -9,4 +9,4 @@ npm test
 npm run build
 ```
 
-Üretim hedefi Vercel: Root Directory `app/`. MGM proxy yapılandırması Vite ve Vercel'de korunmuştur.
+Deployed on Vercel with Root Directory `app/`. The MGM proxy is set up for both Vite (development) and Vercel (production).

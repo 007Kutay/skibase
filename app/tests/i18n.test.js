@@ -40,3 +40,9 @@ test('every catalogue product and category has English text', () => {
   const guide = suggestEquipment({ sport: 'ski', level: 'beginner' });
   for (const key of ['mainCategory', 'footwear', 'helmetCategory', 'gogglesCategory', 'clothing']) assert.ok(localized(guide[key], 'en').name !== guide[key].name, key);
 });
+
+test('yüzde işareti dile göre yer değiştirir', async () => {
+  const { percent } = await import('../src/i18n.js');
+  assert.equal(percent('tr', 45), '%45');
+  assert.equal(percent('en', 45), '45%');
+});
