@@ -4,7 +4,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 
 **Canlı:** https://skibase-cyan.vercel.app
 
-![Merkezler ekranı: dört kayak merkezinin sıcaklık, kar ve rüzgâr bilgisi](docs/img/merkezler.webp)
+![Merkezler: iki merkezi seçip karşılaştırma ve merkez detayını açma](docs/img/merkezler.gif)
 
 ## Ne yapıyor
 
@@ -12,7 +12,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 - **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
 - **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
 
-![SkiMatch: seviyeye göre merkez sıralaması ve ekipman önerileri](docs/img/skimatch.webp)
+![SkiMatch: başlangıç seviye kayak için merkez sıralaması ve ekipman önerileri](docs/img/skimatch.gif)
 
 ## Veriyi nasıl ele alıyor
 
@@ -55,7 +55,7 @@ React 19, Vite, Tailwind CSS 4, MapLibre GL (merkez konum haritası, istenince y
 | `app/src/weatherService.js` | MGM ve Open-Meteo bağlantısı |
 | `app/src/equipmentCatalog.js` | İncelenmiş Decathlon Türkiye ürün listesi |
 | `app/tests/` | Otomatik testler |
-| `docs/` | Ekran görüntüleri ve teknik notlar |
+| `docs/` | Ekran kayıtları (GIF) ve teknik notlar |
 
 Ayrıntılı teknik notlar: [docs/teknik-notlar.md](docs/teknik-notlar.md)
 
