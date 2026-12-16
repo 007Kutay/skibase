@@ -1,6 +1,6 @@
 # SkiBase | Kayak merkezi keşfi ve ekipman danışmanlığı
 
-SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Mevcut buzlu cam tasarımı ve dört merkezli danışmanlık paneli korunarak MVP genişletilmektedir.
+SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Dört merkezli, sade ve veri odaklı dağ koşulları bülteni üzerinden MVP genişletilmektedir.
 
 ## MVP — Explore ve SkiMatch
 
@@ -59,7 +59,7 @@ Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Ve
 
 ## Hız ve geri bildirim (MVP v2)
 
-- Var olan referans görseller WebP boyutuna dönüştürüldü; kaynakları kart üzerindeki bağlantılarda korunur. Tam ekran arkaplan görseli ve iç içe blur efektleri yerine hafif koyu cam tonları kullanılır.
+- Var olan referans görseller WebP boyutuna dönüştürüldü; kaynakları kart üzerindeki bağlantılarda korunur. Tam ekran arkaplan görseli ve iç içe blur efektleri yerine sade açık yüzeyler kullanılır.
 - Font yerel paketten yüklenir. SkiMatch, merkez detayı ve geri bildirim ekranları ayrı kod parçalarıdır; MapLibre yalnızca "Haritayı aç" düğmesiyle yüklenir.
 - Open-Meteo dört konumu tek [çoklu-konum isteğinde](https://open-meteo.com/en/docs) döndürür. Model verisi MGM'yi beklemez, MGM başarılıysa istasyon verisi modele üstün gelir. Hava verileri sekme oturumunda en fazla bir saat korunur ve 10 dakikada yenilenir.
 - Geri bildirim formu hesap, ad veya e-posta istemez; yalnızca konu, isteğe bağlı puan, mesaj ve kayıt zamanı/tekrar önleyici rastgele kayıt kimliği saklanır. Altyapı sağlayıcıları teknik erişim günlükleri tutabilir. Kullanıcıya kişisel bilgi yazmaması bildirilir.
@@ -87,3 +87,7 @@ SkiMatch, `app/src/equipmentCatalog.js` içindeki elle incelenmiş Decathlon Tü
 - [Decathlon kayak takımı seçim rehberi](https://www.decathlon.com.tr/c/htp/kayak-takimini-beraber-secelim-mi_642acf15-9786-4999-9f9b-4329bae03f32)
 - Resmî ortaklık, yetkili satış veya canlı stok/fiyat entegrasyonu değildir. Kiralama ve mağaza stoku ayrı veri kaynakları olarak kalır.
 - Katalog kaynağı güncellendiğinde kaynak URL, inceleme tarihi, ürün teknik bilgileri ve seviye eşleşmesi yeniden kontrol edilmeli. Stok veya kampanya tahmini yapılmamalı.
+
+## Ortak AI geliştirme alanı
+
+Claude Code ve ChatGPT/Codex için [ortak çalışma merkezi](planlama/isbirligi/README.md), [görev ve faz planı](planlama/isbirligi/ROADMAP.md) ve [AGENTS.md](AGENTS.md) kuralları kullanılır. Her ajan kendi görev dalı, GitHub issue ve PR kaydıyla çalışır; karşılıklı inceleme ve kullanıcı yayın onayı olmadan main'e birleştirme yapılmaz. Claude Code başlangıç: [CLAUDE.md](CLAUDE.md).
