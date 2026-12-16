@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { shortName, snowReading, sortedResorts } from './resortModel.js';
 import { ACTION, WeatherSource, Difficulty, PhotoCredit, SeasonIcon, readMetric } from './ui.jsx';
-import { useI18n } from './i18n.js';
+import { percent, useI18n } from './i18n.js';
 
 const SORTS = ['default', 'name', 'temperature', 'windSpeed', 'snowDepth'];
 
@@ -22,9 +22,9 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
     }],
     [t('m.wind'), (r,d)=>readMetric(d?.windSpeed,wind)],
     [t('m.network'), r=>r.slopes.total_km+' km'],
-    [t('m.easy'),r=>'%'+r.slopes.green_blue_percent],
-    [t('m.medium'),r=>'%'+r.slopes.red_percent],
-    [t('m.hard'),r=>'%'+r.slopes.black_percent],
+    [t('m.easy'),r=>percent(lang, r.slopes.green_blue_percent)],
+    [t('m.medium'),r=>percent(lang, r.slopes.red_percent)],
+    [t('m.hard'),r=>percent(lang, r.slopes.black_percent)],
     [t('m.status'),()=> t('m.notVerified')],
   ];
   return <div className="explore" aria-label={t('explore.label')}>
