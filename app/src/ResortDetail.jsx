@@ -2,12 +2,13 @@ import { lazy, Suspense, useState } from 'react';
 import { ACTION, PisteSources, WeatherSource, Difficulty, PhotoCredit, readMetric } from './ui.jsx';
 import { resortPhotos } from './resortPhotos.js';
 import { RETAIL_CATEGORIES } from './equipmentCatalog.js';
-import { shortName } from './resortModel.js';
+import { shortName, snowReading } from './resortModel.js';
 import { MapErrorBoundary } from './MapFallback.jsx';
 const ResortMap=lazy(()=>import('./ResortMap.jsx'));
 
 export default function ResortDetail({selectedResort:r, entry, refresh, loading, onBack, onMatch}) {
   const [showMap,setShowMap]=useState(false),d=entry?.data,p=resortPhotos[r.id];
+  const now=Date.now(),snow=snowReading(entry,now);
   return <div className="detail-page">
     <button className="text-link back-link" onClick={onBack}>← Tüm merkezler</button>
     <header className="page-heading explore-heading"><div><h1>{shortName(r)}</h1><p>{r.city} · Kayak merkezi</p></div><button className={ACTION} onClick={refresh} disabled={loading}>{loading?'Yenileniyor…':'Verileri yenile'}</button></header>
@@ -15,9 +16,9 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
       <section className="detail-conditions" aria-labelledby="condition-title">
         <h2 id="condition-title">Hava koşulları</h2>
         <div className="current-temp"><strong>{readMetric(d?.temperature,'°C')}</strong><span>{d?.weatherDescription || 'Koşul bilgisi yok'}</span></div>
-        <p className="source-line"><WeatherSource entry={entry}/></p>
+        <p className="source-line"><WeatherSource entry={entry} now={now}/></p>
         <dl className="detail-metrics">
-          <div><dt>Kar kalınlığı</dt><dd>{d?.snowDepth==null?'Ölçüm yok':readMetric(d.snowDepth,'cm')}</dd></div>
+          <div><dt>Kar kalınlığı</dt><dd>{snow.value==null?snow.label:readMetric(snow.value,'cm')}</dd></div>
           <div><dt>Rüzgâr</dt><dd>{readMetric(d?.windSpeed,'km/sa')}</dd></div>
           <div><dt>Nem</dt><dd>{d?.humidity==null?'—':d.humidity+'%'}</dd></div>
         </dl>

@@ -1,16 +1,10 @@
-import { parseObservationTime } from './resortModel.js';
+import { weatherSourceText } from './resortModel.js';
 import { resortPhotos } from './resortPhotos.js';
 
 export const GLASS = 'plain-section';
 export const ACTION = 'action-button';
-const dateFormatter = new Intl.DateTimeFormat('tr-TR', { dateStyle:'short', timeStyle:'short', timeZone:'Europe/Istanbul' });
-export function WeatherSource({ entry }) {
-  if (!entry?.data) return <span className="source-text">{entry?.error ? 'Veri alınamadı' : entry?.loading !== false ? 'Veri yükleniyor…' : 'Veri yok'}</span>;
-  const {data} = entry;
-  const parsed = parseObservationTime(data.lastUpdated);
-  const stale = Number.isFinite(parsed) && Date.now() - parsed > 86400000;
-  const time = Number.isFinite(parsed) ? dateFormatter.format(parsed) : data.lastUpdated ? data.lastUpdated + ' (saat dilimi belirsiz)' : 'Zaman bilgisi yok';
-  return <span className="source-text">{data.dataSource} · {time}{stale ? ' · 24 saatten eski' : ''}{entry.error ? ' · Yenileme başarısız' : entry.loading ? ' · Yenileniyor' : ''}</span>;
+export function WeatherSource({ entry, now }) {
+  return <span className="source-text">{weatherSourceText(entry, now)}</span>;
 }
 export function PisteSources({ resort }) {
   return <ul className="link-list">{resort.piste_sources?.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a></li>)}</ul>;
