@@ -1,5 +1,7 @@
 # SkiBase teknik notlar
 
+[🇬🇧 English](technical-notes.md) · 🇹🇷 Türkçe
+
 README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 ## Hava verisi
@@ -32,6 +34,20 @@ Spor türü sıralamayı değil ekipman önerisini değiştirir. Ağırlıklar M
 - 2 farklı ışık koşulu için gözlük
 
 Her ürünün numarası, teknik özellikleri ve kaynak bağlantısı vardır. Son inceleme 16.12.2026. Fiyat ve stok kopyalanmaz. Decathlon katalog fotoğraflarını yeniden kullanma izni olmadığı için ekipman grupları simgeyle gösterilir; ürün fotoğrafı bağlantıdaki ürün sayfasındadır. Katalog güncellenirken ürün numarası, teknik bilgi ve seviye eşleşmesi yeniden kontrol edilmeli.
+
+## Diller (TR / EN)
+
+- `app/src/i18n.js` Türkçe ve İngilizce sözlükleri aynı anahtarlarla tutar. Bir test iki dilde anahtarların ve yer tutucuların aynı olduğunu denetler.
+- Dil önce `?lang=` adres parametresinden, sonra tarayıcıda kayıtlı seçimden (`localStorage`, `skibase-lang`) alınır; yoksa Türkçe açılır.
+- Veri kaynaklarından gelen Türkçe ifadeler (MGM/Open-Meteo hava açıklamaları, gün adları, kiralama kalemleri) ifade tablosuyla çevrilir; karşılığı yoksa olduğu gibi gösterilir.
+- Yüzdeler dile göre yazılır: Türkçede `%45`, İngilizcede `45%`.
+- Geri bildirim kategorileri seçili dilde görünür, e-postaya her zaman Türkçe gider.
+
+## Yeni yıl teması
+
+- `app/src/season.js` temayı İstanbul tarihine göre 15 Aralık–15 Ocak arasında açar; bu aralığın dışında hiçbir şey değişmez.
+- Bant kapatılabilir ve tarayıcı oturumu boyunca kapalı kalır (`sessionStorage`).
+- Kar yağışı süs amaçlıdır (`aria-hidden`); cihaz hareket azaltma istediğinde durur, küçük ekranlarda gizlenir.
 
 ## Geri bildirim
 
