@@ -2,7 +2,7 @@
 
 Güncelleme: 16.12.2026 · Proje sahibi: Kutay Necdet Şen
 
-Bu bölüm iki bağımsız asistanın aynı GitHub reposunda planlı, izlenebilir çalışması içindir. Ortak dosyalar ve GitHub kayıtları kullanılır. Claude oturumu henüz bu çalışma düzenine bağlanmadı; Claude adına görev tamamlanmış veya kabul edilmiş sayılmaz.
+Bu bölüm iki bağımsız asistanın aynı GitHub reposunda planlı, izlenebilir çalışması içindir. Ortak dosyalar ve GitHub kayıtları kullanılır. Claude Code SKB-101 görevini üstlendi, raporunu PR #5 ile devretti ve SKB-102'yi inceledi (issue #4). Yeni görevlerde gerçek CLAIM/HANDOFF/REVIEW kayıtları beklenir.
 
 ## Başlangıç noktası
 
@@ -15,10 +15,23 @@ Bu bölüm iki bağımsız asistanın aynı GitHub reposunda planlı, izlenebili
 
 | Görev | Planlanan sorumlu | Karşı inceleyen | Teslim | İlk durum |
 | --- | --- | --- | --- | --- |
-| [SKB-101](https://github.com/007Kutay/skibase/issues/3) — UI, mobil ve performans | Claude Code | ChatGPT/Codex | `reviews/SKB-101-claude.md` | READY / Claude bekleniyor |
-| [SKB-102](https://github.com/007Kutay/skibase/issues/4) — Veri doğruluğu ve SkiMatch | ChatGPT/Codex | Claude Code | [reviews/SKB-102-chatgpt.md](reviews/SKB-102-chatgpt.md) | REVIEW / statik rapor hazır |
+| [SKB-101](https://github.com/007Kutay/skibase/issues/3) — UI, mobil ve performans | Claude Code | ChatGPT/Codex | `reviews/SKB-101-claude.md` | REVIEW / Claude raporu PR #5'te |
+| [SKB-102](https://github.com/007Kutay/skibase/issues/4) — Veri doğruluğu ve SkiMatch | ChatGPT/Codex | Claude Code | [reviews/SKB-102-chatgpt.md](reviews/SKB-102-chatgpt.md) | REVIEW / Claude bulguları doğruladı |
 
 Bu tablo başlangıç planıdır; güncel durumun kaynağı her görevin issue yorumları ve PR'ıdır. Raporlar ayrı dosyalarda tutulur; iki ajan aynı dosyayı aynı anda güncellemez. İki rapor hazır olduğunda Kutay öncelikleri onaylar; yeni uygulama görevleri kapsamlarına göre açılır. Ekstra özellik veya geniş yeniden yazım ilk sprintin parçası değildir.
+
+## Sprint 1 ek talep — Kış teması ve ekipman görselleri (16.12.2026)
+
+Kutay, merkez fotoğrafının üzerindeki tek başına çekim tarihlerinin ve harici görsel kaynak bağlantısının anlaşılmadığını belirtti; beyaz/sarı kış teması ve gerçek ekipman fotoğrafları istedi. Yeni görevler önce planlanıyor; henüz kaynak kodu uygulanmadı.
+
+| Görev | Planlanan sorumlu | Karşı inceleyen | Başlangıç durumu |
+| --- | --- | --- | --- |
+| [SKB-103 / #7](https://github.com/007Kutay/skibase/issues/7) — Kış teması, fotoğraf tıklaması ve mobil UI | Claude Code | ChatGPT/Codex | READY / Claude'un CLAIM'i bekleniyor |
+| [SKB-104 / #6](https://github.com/007Kutay/skibase/issues/6) — Decathlon ekipman görselleri | ChatGPT/Codex | Claude Code | READY / uygulama onayı bekleniyor |
+
+Başlangıçta arşiv çekim yılı ve lisans açıkça adlandırılmış küçük kaynak alanına taşınacak; merkez görseli SkiBase merkez detayına götürecek. Hava ölçüm tarihi ayrı kalır. Beyaz/sarı tonlar, koyu okunabilir metin, gerçek arşiv fotoğrafı, sade tasarım ve mobil performans ortak hedef. Ürün görselinde doğru model/ürün kodu ve yeniden kullanım izni doğrulanmadan katalog fotoğrafı eklenmez; gerektiğinde kaynak ürüne bağlantı gösterilir.
+
+**Koordinasyon:** #4'teki veri geçerliliği düzeltmesiyle Explore.jsx/ui.jsx ortak dosya kapsamı çözümlendikten sonra #7'nin UI uygulamasına geç. Claude ortak tema/CSS'nin sahibi; ChatGPT katalog, EquipmentGuide ve ayrı ekipman CSS'inde çalışır. Her iki ajan da önce CLAIM, sonra kendi görev dalından PR ve HANDOFF. Mevcut SKB-101 raporu (#5) bağımsız inceleme bekliyor. Önce görev planı, sonra Kutay'ın devam kararı; main değişmez.
 
 ## İş akışı
 
