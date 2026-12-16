@@ -1,0 +1,65 @@
+# SkiBase teknik notlar
+
+README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
+
+## Hava verisi
+
+- **Kaynaklar:** Open-Meteo dört merkezi tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
+- **Yenileme:** Veriler sekme oturumunda en fazla bir saat saklanır ve 10 dakikada bir yenilenir. Ekranda MGM verisi varsa yenileme sırasında model verisi onun üstüne yazılmaz. Yeni MGM isteği başarısız olursa model verisine geçilir.
+- **Kar ölçümünün geçerliliği** (`resortModel.js`, `snowReading`):
+  - Kaynak MGM olmalı.
+  - Zaman damgasında saat dilimi bulunmalı.
+  - Ölçüm 24 saatten eski olmamalı ve 10 dakikadan fazla ileri tarihli olmamalı.
+  - Geçersiz ölçüm ekranda nedeniyle yazılır ("24 saatten eski", "Gelecek tarihli veri", "Saat dilimi belirsiz").
+  - Gerçek 0 cm geçerli bir değerdir.
+- **Rüzgâr uyarısı:** 40 km/sa üstünde gösterilir. Liftlerin açık ya da kapalı olduğunun kanıtı değildir.
+
+## SkiMatch sıralaması
+
+- **Seviyeye uygun pistler:** Seviyene karşılık gelen pist renginin referans payı kullanılır.
+- **Uzun pist ağı:** %40 seviye payı, %60 göreli pist uzunluğu.
+- **Bol kar:** %40 seviye payı, %60 göreli kar kalınlığı. Yalnızca dört merkezin hepsinde geçerli MGM ölçümü varsa uygulanır; yoksa sıralama sadece seviyeye göre yapılır ve bu ekranda yazar.
+- **Eşit puan:** Eşit puanlı merkezlerde gerekçeye "Aynı puanda başka merkez var" eklenir.
+
+Spor türü sıralamayı değil ekipman önerisini değiştirir. Ağırlıklar MVP için seçilmiş basit kurallardır; bir güvenlik ya da uygunluk puanı değildir.
+
+## Ekipman kataloğu
+
+`app/src/equipmentCatalog.js`, Decathlon Türkiye sitesinden elle incelenmiş ürünleri içerir:
+- 3 kayak ve 3 snowboard seviye eşleşmesi
+- 1 başlangıç botu
+- 1 kask
+- 2 farklı ışık koşulu için gözlük
+
+Her ürünün numarası, teknik özellikleri ve kaynak bağlantısı vardır. Son inceleme 16.12.2026. Fiyat ve stok kopyalanmaz. Decathlon katalog fotoğraflarını yeniden kullanma izni olmadığı için ekipman grupları simgeyle gösterilir; ürün fotoğrafı bağlantıdaki ürün sayfasındadır. Katalog güncellenirken ürün numarası, teknik bilgi ve seviye eşleşmesi yeniden kontrol edilmeli.
+
+## Geri bildirim
+
+Form yalnızca konu, isteğe bağlı puan ve mesajı Web3Forms'a gönderir. Ad, e-posta, IP ya da cihaz bilgisi eklenmez. Başarı mesajı yalnızca Web3Forms `success: true` döndürünce gösterilir. Anahtar boşsa form "henüz bağlanmadı" der ve gönderimi engeller.
+
+## Performans
+
+- Yazı tipinin latin ve latin-ext alt kümeleri `app/public/fonts` içinden önceden yüklenir; bu, mobilde yazı tipi değişiminden kaynaklanan kaymayı (CLS) 0,118'den 0'a indirdi.
+- SkiMatch, merkez detayı ve geri bildirim ayrı kod parçalarıdır. MapLibre yalnızca "Haritayı aç" ile yüklenir.
+- Ölçüm yöntemi ve sonuçlar: [planlama/isbirligi/reviews/SKB-101-claude.md](../planlama/isbirligi/reviews/SKB-101-claude.md)
+
+## Pist ve işletmeci kaynakları
+
+Pist verisi doğrulanmadığı için her merkezde işletmecinin kendi sayfasına bağlantı verilir (`resorts.json` → `piste_sources`). Bağlantılar 16.12.2026'da kontrol edildi.
+
+## Fotoğraflar
+
+Merkez fotoğrafları Wikimedia Commons'tan alındı. Küçültülüp WebP'ye çevrildi; CC BY-SA olanların türevleri aynı lisansla kalır.
+
+| Merkez | Fotoğrafçı | Lisans | Çekim |
+| --- | --- | --- | --- |
+| Uludağ | Deryoshii123 | CC BY-SA 4.0 | 2018 |
+| Erciyes | Hmyr2021 | CC BY-SA 4.0 | 2018 |
+| Palandöken | Zeynel Cebeci | CC BY-SA 4.0 | 2015 |
+| Kartalkaya | Ozge Utan | CC BY 2.0 | 2011 |
+
+Kaynak sayfaları uygulamada ve [tasarım rehberinde](../planlama/AI_SLOP_TASARIM_REHBERI.md) listelidir.
+
+## Geliştirme süreci
+
+Proje kuralları [AGENTS.md](../AGENTS.md) dosyasında, görev geçmişi [planlama/isbirligi](../planlama/isbirligi/README.md) klasöründe ve GitHub issue'larında.

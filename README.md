@@ -1,93 +1,64 @@
-# SkiBase | Kayak merkezi keşfi ve ekipman danışmanlığı
+# SkiBase
 
-SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Dört merkezli, sade ve veri odaklı dağ koşulları bülteni üzerinden MVP genişletilmektedir.
+Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve hangi ekipmanı seçeceğini bilmeme sorununu, Uludağ, Erciyes, Palandöken ve Kartalkaya'nın hava ve kar verisini kaynağı ve saatiyle gösterip seviyeye göre merkez ve ekipman önerisi vererek çözen web uygulaması.
 
-## MVP — Explore ve SkiMatch
+**Canlı:** https://skibase-cyan.vercel.app
 
-- **Explore:** Uludağ, Erciyes, Palandöken ve Kartalkaya; sıcaklık, kar kalınlığı, rüzgâr, veri kaynağı/zamanı, pist zorluk dağılımı, merkez detayları. 2–4 merkez yan yana karşılaştırılabilir.
-- **SkiMatch:** Başlangıç/orta/ileri seviye, kayak/snowboard, pist uyumu/bol kar/uzun pist ağı tercihleri; açıklanabilir sıralama ve genel ekipman önerisi.
-- **Staff Dashboard:** Bir sonraki faz için navigasyon girişi. Henüz personel girişi veya ürün, stok, fiyat ve kiralama yönetimi içermez.
-- Merkez detaylarında mevcut konum haritası, 5 günlük tahmin, genel bölge/pist rehberi ve kiralama kategorileri bulunur. Harita modülü yalnızca detay açıldığında yüklenir.
+![Merkezler ekranı: dört kayak merkezinin sıcaklık, kar ve rüzgâr bilgisi](docs/img/merkezler.webp)
 
-## Veri ve doğruluk
+## Ne yapıyor
 
-Hava katmanı MGM istasyon verisini ve günlük tahmini kullanır; gerektiğinde Open-Meteo model verisine geçer. Tüm ekranlar merkez kimliğine göre ortak veri anlık görüntüsünü kullanır. 10 dakikada bir yenileme ve manuel yenileme vardır.
+- **Merkezler:** Dört merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. En fazla dört merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca 5 günlük tahmin, pist bilgisi ve işletmecinin kendi sayfalarına bağlantılar açılıyor.
+- **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
+- **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
 
-- Eksik ölçüm gerçek sıfır değildir. Yedek model kar ölçümü sağlamıyorsa kar alanı bilinmiyor kalır.
-- Son başarısız yenileme ve kaynak zamanı gösterilir; 24 saatten eski tarihli ölçüm işaretlenir.
-- Rüzgâr uyarısı tesisin açık/kapalı olduğunun kanıtı değildir.
-- Mevcut `resorts.json` pist uzunluğu/dağılımı ve bölge açıklamaları doğrulanmamış referans verileridir. Canlı pist durumu henüz doğrudan entegre edilmedi.
-- Resmî/işletmeci pist kaynakları 16 Aralık 2026'da kontrol edilip bağlantı olarak eklendi: [Uludağinfo](https://www.uludaginfo.com/tr/harita), [Erciyes haritası](https://www.erciyeskayak.com/tr/pist-haritasi), [Erciyes durum](https://www.erciyeskayak.com/tr/pist-ve-teleferik-durumu), [Ejder3200](https://www.ejder3200.com/merkez/palandoken?tab=pistes), [Kartal Otel](https://kartalotel.com/kayak/pist-haritasi/), [Kaya Palazzo](https://kayapalazzohotels.com/kaya-palazzo-ski-mountain-resort/kayak/). İçerikleri SkiBase içinde kopyalanmaz; işletmeci sayfasında açılır.
-- Kart görselleri referanstır; konum/pist kanıtı değildir.
+![SkiMatch: seviyeye göre merkez sıralaması ve ekipman önerileri](docs/img/skimatch.webp)
 
-### SkiMatch sıralaması
+## Veriyi nasıl ele alıyor
 
-Ağırlıklar MVP için seçilmiş basit kurallardır, bilimsel uygunluk derecesi veya güvenlik skoru değildir. Seviye önceliğinde ilgili pist yüzdesi kullanılır. Uzun pist ağı önceliğinde %40 seviye, %60 göreli pist uzunluğu kullanılır. Bol kar önceliğinde %40 seviye, %60 göreli kar kalınlığı; ancak tüm merkezler için son 24 saate ait, zaman dilimi belirli ve hatasız MGM ölçümleri mevcutsa. Aksi durumda tüm merkezler yalnızca seviye ölçütüyle sıralanır, gerekçe gösterilir. Spor türü ekipman önerisini değiştirir; doğrulanmış spor altyapısı olmadığı için merkez puanına eklenmez.
+- **Hava:** Hava ve rüzgâr Open-Meteo modelinden geliyor. MGM istasyonuna ulaşılabildiğinde istasyon ölçümü kullanılıyor ve kaynak satırında "MGM İstasyon" yazıyor.
+- **Kar:** Kar kalınlığı yalnızca MGM istasyonundan alınıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz bir ölçüm sıralamaya girmiyor; ekranda nedeniyle birlikte gösteriliyor. Ölçüm yoksa sıfır yazılmıyor, "Ölçüm yok" yazılıyor.
+- **Pist bilgisi:** Pist uzunlukları ve zorluk oranları referans veri; işletmeci tarafından güncel olarak doğrulanmadı. Açık/kapalı pist ve lift durumu gösterilmiyor; işletmecinin sayfasına bağlantı veriliyor.
+- **Ekipman:** Fiyat ve stok bilgisi kopyalanmıyor. Ürün fotoğrafı ve güncel fiyat Decathlon'un ürün sayfasında. SkiBase, Decathlon'un resmi aracı değil.
 
-## Geliştirme ve test
+## Kurulum
+
+Node.js 20.19 veya 22.12 ve üstü gerekir.
 
 ```bash
-cd app
+git clone https://github.com/007Kutay/skibase.git
+cd skibase/app
 npm ci
-npm run dev
+npm run dev      # http://localhost:5173
+```
+
+Test ve üretim derlemesi:
+
+```bash
 npm test
 npm run build
 ```
 
-`npm test` Node test runner ile öneri sıralamasını, eksik ve eski ölçümleri, MGM/Open-Meteo yedeklemeyi test eder. Genel ekipman türleri stok garantisi veya kişiye özel ekipman ayarı değildir.
+Uygulama `app/` klasöründe. Vercel'de Root Directory `app` olarak ayarlı. MGM verisi tarayıcıdan doğrudan alınamadığı için geliştirmede Vite proxy'si, canlıda `app/api/mgm` sunucusuz fonksiyonu kullanılıyor. Herhangi bir gizli anahtar gerekmiyor. Web3Forms erişim anahtarı herkese açık olacak şekilde tasarlandığı için `app/src/feedbackService.js` içinde duruyor.
 
-### Dizinler
+## Kullanılanlar
 
-- `app/src/Dashboard.jsx`: Ortak gezinme ve mevcut merkez detay paneli.
-- `app/src/Explore.jsx`: Keşif ve karşılaştırma.
-- `app/src/SkiMatch.jsx`: Tercihler ve öneri sonuçları.
-- `app/src/resortModel.js`: Öneri ve veri geçerlilik kuralları.
-- `app/src/useResortWeather.js`: Ortak yenileme ve merkeze göre önbellek.
-- `app/src/weatherService.js`: MGM/Open-Meteo kaynak katmanı.
-- `app/src/resorts.json`: Referans veriler ve işletmeci bağlantıları.
-- `app/tests/`: Otomatik testler.
+React 19, Vite, Tailwind CSS 4, MapLibre GL (merkez konum haritası, istenince yükleniyor), Open-Meteo, MGM, Web3Forms, Vercel.
 
-## Vercel
+## Dosyalar
 
-Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Vercel serverless köprüsü kullanılır. Preview doğrulanmadan ana dala birleştirme yapılmamalı.
+| Yol | İçerik |
+| --- | --- |
+| `app/src/Explore.jsx` | Merkezler ekranı ve karşılaştırma |
+| `app/src/SkiMatch.jsx`, `EquipmentGuide.jsx` | Seviyeye göre öneri ve ekipman |
+| `app/src/resortModel.js` | Sıralama ve veri geçerlilik kuralları |
+| `app/src/weatherService.js` | MGM ve Open-Meteo bağlantısı |
+| `app/src/equipmentCatalog.js` | İncelenmiş Decathlon Türkiye ürün listesi |
+| `app/tests/` | Otomatik testler |
+| `docs/` | Ekran görüntüleri ve teknik notlar |
 
-## Sonraki faz
+Ayrıntılı teknik notlar: [docs/teknik-notlar.md](docs/teknik-notlar.md)
 
-1. İşletmecilerden izinli ve doğrulanmış pist/lift API veya beslemesi; güncellik ve kaynak bazlı veri sözleşmesi.
-2. Gerçek ürün envanteri, teknik özellikler, stok, fiyat, kiralama ve personel yetkilendirmesi.
-3. Envanterin SkiMatch ile paylaşılması, rakip analizi, canlı API ve Vercel önizleme testleri.
+## Lisans
 
-## Hız ve geri bildirim (MVP v2)
-
-- Var olan referans görseller WebP boyutuna dönüştürüldü; kaynakları kart üzerindeki bağlantılarda korunur. Tam ekran arkaplan görseli ve iç içe blur efektleri yerine sade açık yüzeyler kullanılır.
-- Font yerel paketten yüklenir. SkiMatch, merkez detayı ve geri bildirim ekranları ayrı kod parçalarıdır; MapLibre yalnızca "Haritayı aç" düğmesiyle yüklenir.
-- Open-Meteo dört konumu tek [çoklu-konum isteğinde](https://open-meteo.com/en/docs) döndürür. Model verisi MGM'yi beklemez, MGM başarılıysa istasyon verisi modele üstün gelir. Hava verileri sekme oturumunda en fazla bir saat korunur ve 10 dakikada yenilenir.
-- Geri bildirim formu hesap, ad veya e-posta istemez; yalnızca konu, isteğe bağlı puan ve mesaj gönderilir. Kullanıcıya kişisel bilgi yazmaması bildirilir.
-
-### Anonim geri bildirim (Web3Forms)
-
-Mesajlar [Web3Forms](https://web3forms.com) üzerinden geliştiricinin e-postasına gider; sunucu veya veritabanı gerekmez.
-
-1. web3forms.com'da e-posta adresini gir; erişim anahtarı (UUID) e-postana gelir.
-2. Anahtarı `app/src/feedbackService.js` içindeki `WEB3FORMS_ACCESS_KEY` değerine yaz. Web3Forms anahtarı herkese açık olacak şekilde tasarlanmıştır, repoda durabilir; başka hiçbir gizli anahtar repoya konmaz.
-3. Yayına aldıktan sonra kendine bir deneme mesajı gönder ve e-postana düştüğünü doğrula.
-
-Anahtar boşken form "henüz bağlanmadı" der ve gönderimi engeller; başarı yalnızca Web3Forms `success: true` döndürdüğünde gösterilir.
-
-### Tasarım yönü (2026-12-16)
-
-SkiBase'in arayüzü veri odaklı dağ bülteni biçiminde yeniden düzenlendi. Fotoğraf kaynağı, lisansı ve arşiv tarihi belirtilir; pist referans bilgileri güncel işletmeci durumu olarak sunulmaz. Araştırma kaynakları, fotoğraf lisans listesi ve sürdürülebilir tasarım kontrol listesi: [AI slop tasarım rehberi](planlama/AI_SLOP_TASARIM_REHBERI.md).
-
-### Decathlon Türkiye ekipman referansı
-
-SkiMatch, `app/src/equipmentCatalog.js` içindeki elle incelenmiş Decathlon Türkiye ürün kataloğunu kullanır. 3 kayak ve 3 snowboard seviye kombinasyonu, 1 başlangıç botu, 1 kask ve 2 farklı ışık koşulu için gözlük örneği içerir. Her ürün, teknik nitelikleri, ürün numarası ve doğrudan kaynak bağlantısıyla sunulur. Beden/kişiye özel uyum mağazada uzmanla doğrulanmalıdır; marka veya model garantisi yoktur.
-
-- Kaynak inceleme tarihi: 16.12.2026. Fiyat/stok bilgisi kopyalanmaz; kullanıcı kaynağı açar.
-- [Decathlon Türkiye kayak ve snowboard ekipmanları](https://www.decathlon.com.tr/tum-sporlar/kayak-snowboard/kayak-ve-snowboard-ekipmanlari)
-- [Decathlon kayak takımı seçim rehberi](https://www.decathlon.com.tr/c/htp/kayak-takimini-beraber-secelim-mi_642acf15-9786-4999-9f9b-4329bae03f32)
-- Resmî ortaklık, yetkili satış veya canlı stok/fiyat entegrasyonu değildir. Kiralama ve mağaza stoku ayrı veri kaynakları olarak kalır.
-- Katalog kaynağı güncellendiğinde kaynak URL, inceleme tarihi, ürün teknik bilgileri ve seviye eşleşmesi yeniden kontrol edilmeli. Stok veya kampanya tahmini yapılmamalı.
-
-## Ortak AI geliştirme alanı
-
-Claude Code ve ChatGPT/Codex için [ortak çalışma merkezi](planlama/isbirligi/README.md), [görev ve faz planı](planlama/isbirligi/ROADMAP.md) ve [AGENTS.md](AGENTS.md) kuralları kullanılır. Her ajan kendi görev dalı, GitHub issue ve PR kaydıyla çalışır; karşılıklı inceleme ve kullanıcı yayın onayı olmadan main'e birleştirme yapılmaz. Claude Code başlangıç: [CLAUDE.md](CLAUDE.md).
+Kod [MIT](LICENSE) lisanslı. Merkez fotoğrafları Wikimedia Commons'tan alındı; her birinin fotoğrafçısı ve CC lisansı uygulamadaki "Fotoğraf bilgisi ve kaynaklar" bölümünde yazıyor. Plus Jakarta Sans yazı tipi [SIL Open Font License](app/public/fonts/OFL.txt) ile kullanılıyor.
