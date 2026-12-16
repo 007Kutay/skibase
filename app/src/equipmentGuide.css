@@ -1,0 +1,95 @@
+/* Scoped to the equipment guide so Claude's shared winter theme can evolve independently. */
+.equipment-guide .equipment-visual-notice {
+  background: var(--white, #fff);
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+.equipment-guide .equipment-group-body.with-photo {
+  display: grid;
+  grid-template-columns: minmax(136px, 184px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding-top: 14px;
+}
+.equipment-guide .equipment-group-content { min-width: 0; }
+.equipment-guide .equipment-type-photo {
+  margin: 0;
+  min-width: 0;
+  background: var(--white, #fff);
+  border: 1px solid var(--line);
+}
+.equipment-guide .equipment-photo-frame {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: #f3f5f6;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.equipment-guide .equipment-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.equipment-guide .equipment-photo-fallback {
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  padding: 8px;
+}
+.equipment-guide .equipment-type-photo figcaption {
+  padding: 9px 10px 10px;
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.equipment-guide .equipment-type-photo strong { color: var(--ink); font-size: 12px; }
+.equipment-guide .equipment-photo-credit { font-size: 11px; line-height: 1.55; }
+.equipment-guide .equipment-photo-credit a { text-decoration: underline; text-underline-offset: 2px; }
+.equipment-guide .equipment-model {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-top: 10px;
+  min-width: 0;
+}
+.equipment-guide .equipment-model h4 {
+  margin: 3px 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.equipment-guide .catalog-category h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.equipment-guide .equipment-model-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.4;
+}
+.equipment-guide .equipment-light-note { margin-bottom: 0; padding-top: 4px; }
+@media (max-width: 980px) {
+  .equipment-guide .equipment-group-body.with-photo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .equipment-guide .equipment-type-photo {
+    display: grid;
+    grid-template-columns: minmax(100px, 38%) minmax(0, 1fr);
+    align-items: center;
+    max-width: 420px;
+  }
+  .equipment-guide .equipment-photo-frame { border-bottom: 0; border-right: 1px solid var(--line); }
+  .equipment-guide .equipment-type-photo figcaption { padding: 8px 10px; }
+}

@@ -5,6 +5,7 @@ export const EQUIPMENT_SOURCE = {
   reviewedOn: '2026-12-16',
   url: 'https://www.decathlon.com.tr/tum-sporlar/kayak-snowboard',
   guideUrl: 'https://www.decathlon.com.tr/c/htp/kayak-takimini-beraber-secelim-mi_642acf15-9786-4999-9f9b-4329bae03f32',
+  photoUseTermsUrl: 'https://support.decathlon.com.tr/genel-kosullar',
 };
 
 const categories = {
@@ -91,7 +92,7 @@ export function suggestEquipment(profile) {
   const alternative = EQUIPMENT_PRODUCTS.find(p=>p.sport===sport && p.preferredLevel && p.id!==main?.id && p.levels?.includes(level));
   const mainCategory = category(sport, sport==='ski' ? 'Tüm kayak takımları' : 'Tüm snowboard modelleri', 'Farklı ölçü, seviye ve model seçeneklerini karşılaştır.', categories[sport]);
   const footwear=category(sport+'-boot',sport==='ski'?'Kayak botları':'Snowboard botları ve bağlamalar',
-    sport==='ski' ? 'Ayak genişliği, ayak uzunluğu, bağlama uyumu ve esneklik birlikte değerlendirilir.' : 'Bot ve bağlamanın ölçü ve uyumu birlikte kontrol edilir.',
+    sport==='ski' ? 'Ayak genişliği, ayak uzunluğu, bağlama uyumu ve esneklik birlikte değerlendirilir.' : 'Bu kaynak kategorisi bot ve bazı bağlama modellerini içerir; ikisinin ölçü ve uyumu birlikte kontrol edilir.',
     sport==='ski'?categories.skiBoots:categories.snowboardBoots);
   const bootExample = sport==='snowboard' && level==='beginner' ? EQUIPMENT_PRODUCTS.find(p=>p.id==='8872187') : null;
   return {
