@@ -13,7 +13,7 @@ export default function ResortMap({ lat, lon, name, height = '190px' }) {
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
       center: [lon, lat],
       zoom: 11,
-      attributionControl: false,
+      attributionControl: true,
     });
 
     map.addControl(
@@ -31,6 +31,8 @@ export default function ResortMap({ lat, lon, name, height = '190px' }) {
   return (
     <div
       ref={containerRef}
+      role="region"
+      aria-label={`${name} konum haritası`}
       className="w-full rounded-2xl overflow-hidden border border-white/20"
       style={{ height }}
     />

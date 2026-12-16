@@ -1,107 +1,58 @@
-# SkiBase | Kayak Danışmanlık ve Canlı Koşul Paneli
+# SkiBase | Kayak merkezi keşfi ve ekipman danışmanlığı
 
-SkiBase, kayak ve kış sporları ekipmanı satan mağazalarda çalışan satış danışmanlarının, müşterilerine saniyeler içinde nokta atışı ve hava koşullarına uygun doğru ekipman tavsiyesi (kayak flex sertliği, snowboard profili, gözlük camı filtresi, termal katman vb.) vermesini sağlayan profesyonel bir canlı danışmanlık gösterge panelidir (dashboard).
+SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Mevcut buzlu cam tasarımı ve dört merkezli danışmanlık paneli korunarak MVP genişletilmektedir.
 
----
+## MVP — Explore ve SkiMatch
 
-## 1. Proje Amacı ve Vizyon
-* **Hızlı ve İsabetli Satış Danışmanlığı:** Mağaza içi müşteri etkileşimlerinde 30 saniye içinde nokta atışı kayak/snowboard ekipmanı önermek.
-* **Tek Ekranda 360° Bilgi:** Türkiye'nin önde gelen kayak merkezlerinin (**Uludağ**, **Erciyes**, **Palandöken**, **Kartalkaya**) anlık hava durumu, rüzgar hızı, kar kalınlığı, 5 günlük tahmin ve pist zorluk dağılımlarını tek bakışta sunmak.
-* **Kullanıcı Deneyimi Odaklı Tasarım:** Mağaza ekranlarında kesintisiz ve şık görünüm sunan dikey kaydırmasız (no-scroll), ultra-modern buzlu cam (frosted glass) estetiği.
+- **Explore:** Uludağ, Erciyes, Palandöken ve Kartalkaya; sıcaklık, kar kalınlığı, rüzgâr, veri kaynağı/zamanı, pist zorluk dağılımı, merkez detayları. 2–4 merkez yan yana karşılaştırılabilir.
+- **SkiMatch:** Başlangıç/orta/ileri seviye, kayak/snowboard, pist uyumu/bol kar/uzun pist ağı tercihleri; açıklanabilir sıralama ve genel ekipman önerisi.
+- **Staff Dashboard:** Bir sonraki faz için navigasyon girişi. Henüz personel girişi veya ürün, stok, fiyat ve kiralama yönetimi içermez.
+- Merkez detaylarında mevcut konum haritası, 5 günlük tahmin, genel bölge/pist rehberi ve kiralama kategorileri bulunur. Harita modülü yalnızca detay açıldığında yüklenir.
 
----
+## Veri ve doğruluk
 
-## 2. Temel Özellikler
+Hava katmanı MGM istasyon verisini ve günlük tahmini kullanır; gerektiğinde Open-Meteo model verisine geçer. Tüm ekranlar merkez kimliğine göre ortak veri anlık görüntüsünü kullanır. 10 dakikada bir yenileme ve manuel yenileme vardır.
 
-* **Canlı Koşullar & MGM Entegrasyonu:**
-  * Meteoroloji Genel Müdürlüğü (MGM) resmi istasyon ölçümleri (`/api-mgm` proxy rotası üzerinden sıcaklık, hadise, kar kalınlığı ve rüzgar hızı).
-  * Olası servis kesintilerine karşı otomatik **Open-Meteo API** yedekleme (fallback) mimarisi.
-* **Otomatik Veri Yenileme:**
-  * Panel açık kaldığı sürece hava durumu verileri her **10 dakikada** bir otomatik olarak güncellenir; manuel yenileme gerekmez.
-* **Rüzgar & Lift Güvenlik Göstergesi:**
-  * 40 km/sa üzerindeki rüzgar hızlarında otomatik tetiklenen kırmızı animasyonlu **LİFT UYARISI** mekanizması.
-* **5 Günlük MGM Tahmin Şeridi:**
-  * İlgili kayak merkezi için gün bazında beklenen min/max sıcaklıklar ve meteorolojik hadise ikonları.
-* **Pist Dağılımı & Kuşbakışı Harita:**
-  * Mavi (Başlangıç), Kırmızı (Orta) ve Siyah (İleri) pist yüzdelerini gösteren dinamik oran çubuğu.
-  * Tıklanabilir ve Lightbox modal ile tam ekran açılabilen pist haritası görünümü.
-* **Bölge & Pist Danışmanlık Rehberi:**
-  * Karmaşık ve ağır 3D harita motorları yerine, danışmanın doğrudan müşteriye aktarabileceği teknik bölge bilgileri.
-* **Dinamik Satış Notu:**
-  * Zemin sertliği, sis sıklığı, irtifa ve kar yapısına göre mağaza çalışanına özel hazır ekipman ve katmanlama tavsiyesi.
-* **Tasarım & UI (Glassmorphism & Monochrome):**
-  * Seçili merkeze göre pürüzsüz değişen yüksek kaliteli dağ arkaplanı.
-  * Yarı saydam buzlu cam (`bg-white/10 backdrop-blur-xl border border-white/20`) kartlar ve yüksek kontrastlı monokrom tipografi.
+- Eksik ölçüm gerçek sıfır değildir. Yedek model kar ölçümü sağlamıyorsa kar alanı bilinmiyor kalır.
+- Son başarısız yenileme ve kaynak zamanı gösterilir; 24 saatten eski tarihli ölçüm işaretlenir.
+- Rüzgâr uyarısı tesisin açık/kapalı olduğunun kanıtı değildir.
+- Mevcut `resorts.json` pist uzunluğu/dağılımı ve bölge açıklamaları doğrulanmamış referans verileridir. Canlı pist durumu henüz doğrudan entegre edilmedi.
+- Resmî/işletmeci pist kaynakları 16 Aralık 2026'da kontrol edilip bağlantı olarak eklendi: [Uludağinfo](https://www.uludaginfo.com/tr/harita), [Erciyes haritası](https://www.erciyeskayak.com/tr/pist-haritasi), [Erciyes durum](https://www.erciyeskayak.com/tr/pist-ve-teleferik-durumu), [Ejder3200](https://www.ejder3200.com/merkez/palandoken?tab=pistes), [Kartal Otel](https://kartalotel.com/kayak/pist-haritasi/), [Kaya Palazzo](https://kayapalazzohotels.com/kaya-palazzo-ski-mountain-resort/kayak/). İçerikleri SkiBase içinde kopyalanmaz; işletmeci sayfasında açılır.
+- Kart görselleri referanstır; konum/pist kanıtı değildir.
 
----
+### SkiMatch sıralaması
 
-## 3. Teknoloji Yığını (Tech Stack)
+Ağırlıklar MVP için seçilmiş basit kurallardır, bilimsel uygunluk derecesi veya güvenlik skoru değildir. Seviye önceliğinde ilgili pist yüzdesi kullanılır. Uzun pist ağı önceliğinde %40 seviye, %60 göreli pist uzunluğu kullanılır. Bol kar önceliğinde %40 seviye, %60 göreli kar kalınlığı; ancak tüm merkezler için son 24 saate ait, zaman dilimi belirli ve hatasız MGM ölçümleri mevcutsa. Aksi durumda tüm merkezler yalnızca seviye ölçütüyle sıralanır, gerekçe gösterilir. Spor türü ekipman önerisini değiştirir; doğrulanmış spor altyapısı olmadığı için merkez puanına eklenmez.
 
-| Alan | Teknoloji | Açıklama |
-| :--- | :--- | :--- |
-| **Frontend Çatısı** | React 19 + Vite 6/8 | Hızlı derleme ve Native ESM tabanlı geliştirme deneyimi |
-| **Stil & Arayüz** | Tailwind CSS v4 | `@tailwindcss/vite` eklentisi, Glassmorphism & Custom Responsive Layout |
-| **Veri Servisleri** | MGM API + Open-Meteo API | Vite Reverse Proxy (dev) ve Vercel Serverless Function (prod) ile CORS güvenli istasyon sorgulamaları |
-| **Veri Tabanı** | JSON (`resorts.json`) | Merkez koordinatları, MGM istasyon ID'leri, pist metrikleri ve satış tavsiyeleri |
-
----
-
-## 4. Kurulum ve Çalıştırma
-
-Projeyi yerel ortamınızda çalıştırmak için aşağıdaki adımları izleyin:
+## Geliştirme ve test
 
 ```bash
-# 1. Proje klasörüne geçiş yapın
 cd app
-
-# 2. Bağımlılıkları yükleyin
-npm install
-
-# 3. Geliştirici sunucusunu başlatın
+npm ci
 npm run dev
+npm test
+npm run build
 ```
 
-Sunucu başladığında tarayıcınızdan **`http://localhost:5173`** adresine giderek paneli kullanabilirsiniz.
+`npm test` Node test runner ile öneri sıralamasını, eksik ve eski ölçümleri, MGM/Open-Meteo yedeklemeyi test eder. Genel ekipman türleri stok garantisi veya kişiye özel ekipman ayarı değildir.
 
----
+### Dizinler
 
-## 5. Proje Dizin Yapısı
+- `app/src/Dashboard.jsx`: Ortak gezinme ve mevcut merkez detay paneli.
+- `app/src/Explore.jsx`: Keşif ve karşılaştırma.
+- `app/src/SkiMatch.jsx`: Tercihler ve öneri sonuçları.
+- `app/src/resortModel.js`: Öneri ve veri geçerlilik kuralları.
+- `app/src/useResortWeather.js`: Ortak yenileme ve merkeze göre önbellek.
+- `app/src/weatherService.js`: MGM/Open-Meteo kaynak katmanı.
+- `app/src/resorts.json`: Referans veriler ve işletmeci bağlantıları.
+- `app/tests/`: Otomatik testler.
 
-```text
-skibase/
-├── app/
-│   ├── api/
-│   │   └── mgm/
-│   │       └── [...path].js    # Vercel Serverless Proxy — prod ortamında MGM API köprüsü
-│   ├── public/                 # Statik varlıklar ve ikonlar
-│   ├── src/
-│   │   ├── Dashboard.jsx       # Ana panel ve frosted glass bileşenleri
-│   │   ├── resorts.json        # Kayak merkezleri, istasyon kodları ve danışmanlık verisi
-│   │   ├── weatherService.js   # MGM ve Open-Meteo hibrit veri servisi
-│   │   ├── style.css           # Tailwind CSS v4 direktifleri ve özel animasyonlar
-│   │   ├── main.jsx            # React root mount noktası
-│   │   └── App.jsx             # Kök uygulama bileşeni
-│   ├── index.html              # HTML şablonu
-│   ├── vite.config.js          # Vite eklentileri ve MGM Proxy konfigürasyonu (dev)
-│   ├── vercel.json             # Vercel build konfigürasyonu ve API rewrites (prod)
-│   └── package.json            # Bağımlılıklar ve npm scriptleri
-└── README.md                   # Proje dokümantasyonu
-```
+## Vercel
 
----
+Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Vercel serverless köprüsü kullanılır. Preview doğrulanmadan ana dala birleştirme yapılmamalı.
 
-## 6. Deployment (Vercel)
+## Sonraki faz
 
-Proje hem geliştirme hem de üretim ortamında MGM API CORS sorununu aşacak şekilde yapılandırılmıştır:
-
-| Ortam | MGM Proxy Mekanizması |
-| :--- | :--- |
-| **Dev** (`npm run dev`) | Vite `server.proxy` ayarı — `/api-mgm/*` isteklerini `servis.mgm.gov.tr`'ye tüneller |
-| **Prod** (Vercel) | `vercel.json` rewrites → `app/api/mgm/[...path].js` serverless function → MGM API |
-
-Vercel deploy için Vercel projesinin **Root Directory** ayarının `app/` olarak yapılandırıldığından emin olun.
-
----
-
-## 7. Lisans ve Katkı
-Bu proje açık kaynaklı ve mağaza içi profesyonel kullanım için optimize edilmiştir.
+1. İşletmecilerden izinli ve doğrulanmış pist/lift API veya beslemesi; güncellik ve kaynak bazlı veri sözleşmesi.
+2. Gerçek ürün envanteri, teknik özellikler, stok, fiyat, kiralama ve personel yetkilendirmesi.
+3. Envanterin SkiMatch ile paylaşılması, rakip analizi, canlı API ve Vercel önizleme testleri.
