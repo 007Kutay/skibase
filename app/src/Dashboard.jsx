@@ -7,17 +7,18 @@ const SkiMatch = lazy(() => import('./SkiMatch.jsx'));
 const Feedback = lazy(() => import('./Feedback.jsx'));
 
 const NAV_ITEMS = [
-  { id: 'explore', label: 'Explore' },
+  { id: 'explore', label: 'Merkezler' },
   { id: 'match', label: 'SkiMatch' },
   { id: 'feedback', label: 'Geri bildirim' },
-  { id: 'staff', label: 'Personel' },
 ];
+// Personel paneli henüz işlevsel değil; rota korunur ama ana menüde yer almaz.
+const ROUTES = [...NAV_ITEMS.map(item => item.id), 'staff'];
 function PageLoading() { return <p className="page-loading" role="status">Sayfa yükleniyor…</p>; }
 function readLocation() {
   const path = window.location.hash.slice(1);
   const resort = resortsData.find(r => path === 'merkez/' + r.id);
   if (resort) return { tab:'detail', resort };
-  return { tab: NAV_ITEMS.some(item => item.id === path) ? path : 'explore', resort:resortsData[0] };
+  return { tab: ROUTES.includes(path) ? path : 'explore', resort:resortsData[0] };
 }
 export default function Dashboard() {
   const [location, setLocation] = useState(readLocation);
@@ -70,6 +71,6 @@ export default function Dashboard() {
       </section>}
       {activeTab === 'detail' && <Suspense fallback={<PageLoading/>}><ResortDetail key={selectedResort.id} selectedResort={selectedResort} entry={entries[selectedResort.id]} refresh={refresh} loading={loading} onBack={()=>navigate('explore')} onMatch={()=>navigate('match')}/></Suspense>}
     </main>
-    <footer className="site-footer"><div><a href="#explore">SkiBase</a><span>Kayak merkezleri ve ekipman rehberi</span></div><a href="#feedback">Geri bildirim gönder ↗</a></footer>
+    <footer className="site-footer"><div><a href="#explore">SkiBase</a><span>Kayak merkezleri ve ekipman rehberi</span></div><nav className="footer-links" aria-label="Alt menü"><a href="#feedback">Geri bildirim gönder</a><a href="#staff">Personel paneli</a></nav></footer>
   </div>;
 }
