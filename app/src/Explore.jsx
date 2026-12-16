@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { shortName, snowReading, sortedResorts } from './resortModel.js';
-import { resortPhotos } from './resortPhotos.js';
-import { ACTION, WeatherSource, Difficulty, PhotoCredit, readMetric } from './ui.jsx';
+import { ACTION, WeatherSource, Difficulty, PhotoCredit, SeasonIcon, readMetric } from './ui.jsx';
+import { useI18n } from './i18n.js';
 
-const sorts = [{id:'default', label:'Varsayılan'}, {id:'name', label:'Merkez adı'}, {id:'temperature', label:'En düşük sıcaklık'}, {id:'windSpeed', label:'En düşük rüzgâr'}, {id:'snowDepth', label:'En fazla güncel kar'}];
+const SORTS = ['default', 'name', 'temperature', 'windSpeed', 'snowDepth'];
 
-export default function Explore({ resorts, entries, onSelect, onMatch, loading, refresh }) {
+export default function Explore({ resorts, entries, onSelect, onMatch, loading, refresh, seasonIcon }) {
+  const { lang, t, p } = useI18n();
+  const wind = t('unit.wind');
   const [selected,setSelected]=useState([]);
   const [sort,setSort]=useState('default');
   const comparisonRef=useRef(null);
@@ -13,74 +15,74 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
   const toggle=id=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
   const comparison=resorts.filter(r=>selected.includes(r.id));
   const metrics=[
-    ['Sıcaklık', (r,d)=>readMetric(d?.temperature,'°C')],
-    ['Kar kalınlığı', (r,d,entry)=>{
-      const snow=snowReading(entry,now,{keepWhileLoading:true});
+    [t('m.temperature'), (r,d)=>readMetric(d?.temperature,'°C')],
+    [t('m.snow'), (r,d,entry)=>{
+      const snow=snowReading(entry,now,{keepWhileLoading:true,lang});
       return snow.value==null?snow.label:readMetric(snow.value,'cm');
     }],
-    ['Rüzgâr', (r,d)=>readMetric(d?.windSpeed,'km/sa')],
-    ['Pist ağı (referans)', r=>r.slopes.total_km+' km'],
-    ['Mavi/yeşil pist (referans)',r=>'%'+r.slopes.green_blue_percent],
-    ['Kırmızı pist (referans)',r=>'%'+r.slopes.red_percent],
-    ['Siyah pist (referans)',r=>'%'+r.slopes.black_percent],
-    ['Pist / lift durumu',()=> 'Doğrulanmadı'],
+    [t('m.wind'), (r,d)=>readMetric(d?.windSpeed,wind)],
+    [t('m.network'), r=>r.slopes.total_km+' km'],
+    [t('m.easy'),r=>'%'+r.slopes.green_blue_percent],
+    [t('m.medium'),r=>'%'+r.slopes.red_percent],
+    [t('m.hard'),r=>'%'+r.slopes.black_percent],
+    [t('m.status'),()=> t('m.notVerified')],
   ];
-  return <div className="explore" aria-label="Explore">
+  return <div className="explore" aria-label={t('explore.label')}>
     <header className="page-heading explore-heading">
-      <div><h1>Dağ koşulları</h1><p>Türkiye’deki kayak merkezlerinin hava ve pist bilgileri.</p></div>
-      <button className={ACTION} onClick={refresh} disabled={loading}>{loading?'Veriler yenileniyor…':'Verileri yenile'}</button>
+      <div><h1>{t('explore.title')}<SeasonIcon icon={seasonIcon}/></h1><p>{t('explore.subtitle')}</p></div>
+      <button className={ACTION} onClick={refresh} disabled={loading}>{loading?t('refreshing'):t('refresh')}</button>
     </header>
     <div className="report-layout">
       <section className="report-table" aria-labelledby="report-title">
         <div className="report-toolbar">
-          <h2 id="report-title">Kayak merkezleri <span className="muted">· {resorts.length}</span></h2>
-          <label className="sort-control">Sırala <select value={sort} onChange={event=>setSort(event.target.value)}>{sorts.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+          <h2 id="report-title">{t('explore.resorts')} <span className="muted">· {resorts.length}</span></h2>
+          <label className="sort-control">{t('explore.sort')} <select value={sort} onChange={event=>setSort(event.target.value)}>{SORTS.map(id=><option key={id} value={id}>{t('sort.'+id)}</option>)}</select></label>
         </div>
-        <div className="report-columns" aria-hidden="true"><span>Merkez / arşiv fotoğrafı</span><span>Hava</span><span>Kar</span><span>Rüzgâr</span><span>Karşılaştır</span></div>
+        <div className="report-columns" aria-hidden="true"><span>{t('col.resort')}</span><span>{t('col.weather')}</span><span>{t('col.snow')}</span><span>{t('col.wind')}</span><span>{t('col.compare')}</span></div>
         {sortedResorts(resorts,entries,sort,now).map((resort,index)=>{
-          const entry=entries[resort.id],d=entry?.data,p=resortPhotos[resort.id];
-          const snow=snowReading(entry,now,{keepWhileLoading:true});
+          const entry=entries[resort.id],d=entry?.data;
+          const snow=snowReading(entry,now,{keepWhileLoading:true,lang});
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
             <div className="report-main">
               <a className="resort-ident" href={'#merkez/'+resort.id}>
                 <span className="resort-thumb"><img src={'/resorts/'+resort.id+'.webp'} alt="" loading={index<2?'eager':'lazy'} decoding="async" width="160" height="100"/></span>
                 <span className="resort-ident-text"><h3 className="resort-link">{shortName(resort)} <span aria-hidden="true">→</span></h3><span className="resort-city muted">{resort.city}</span></span>
               </a>
-              <div className="report-metric"><span className="mobile-label">Hava</span><strong>{readMetric(d?.temperature,'°C')}</strong><span>{d?.weatherDescription || 'Veri yok'}</span></div>
-              <div className="report-metric"><span className="mobile-label">Kar</span><strong className={snow.value==null?'missing-value':''}>{readMetric(snow.value,'cm')}</strong><span>{snow.label}</span></div>
-              <div className="report-metric"><span className="mobile-label">Rüzgâr</span><strong>{readMetric(d?.windSpeed,'km/sa')}</strong><span>{d?.liftWarning?'Rüzgâr uyarısı':''}</span></div>
-              <label className="compare-check"><input type="checkbox" checked={selected.includes(resort.id)} onChange={()=>toggle(resort.id)} aria-label={shortName(resort)+' karşılaştır'}/><span>Seç</span></label>
+              <div className="report-metric"><span className="mobile-label">{t('col.weather')}</span><strong>{readMetric(d?.temperature,'°C')}</strong><span>{p(d?.weatherDescription) || t('noData')}</span></div>
+              <div className="report-metric"><span className="mobile-label">{t('col.snow')}</span><strong className={snow.value==null?'missing-value':''}>{readMetric(snow.value,'cm')}</strong><span>{snow.label}</span></div>
+              <div className="report-metric"><span className="mobile-label">{t('col.wind')}</span><strong>{readMetric(d?.windSpeed,wind)}</strong><span>{d?.liftWarning?t('windWarning'):''}</span></div>
+              <label className="compare-check"><input type="checkbox" checked={selected.includes(resort.id)} onChange={()=>toggle(resort.id)} aria-label={t('compare.aria',{name:shortName(resort)})}/><span>{t('compare.select')}</span></label>
             </div>
-            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{resort.slopes.total_km} km pist ağı <span className="muted">(referans)</span></span><button className="text-link" onClick={()=>onSelect(resort)}>Pist ve merkez bilgisi →</button></div>
+            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{t('piste.network',{km:resort.slopes.total_km})} <span className="muted">{t('reference')}</span></span><button className="text-link" onClick={()=>onSelect(resort)}>{t('resort.info')}</button></div>
           </article>
         })}
-        <div className="report-footnote"><p>Fotoğraflar arşivden alınmıştır; bugünkü koşulları göstermez. Pist ve lift durumu doğrulanmış değildir.</p>
-          <details><summary>Fotoğraf bilgisi ve kaynaklar</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
+        <div className="report-footnote"><p>{t('photos.note')}</p>
+          <details><summary>{t('photos.info')}</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
       </section>
-      <aside className="report-sidebar" aria-label="Karar desteği">
+      <aside className="report-sidebar" aria-label={t('sidebar.label')}>
         <section className="side-section">
-          <h2>Karşılaştırma</h2>
-          <p>İki veya daha fazla merkezi seç.</p>
-          {comparison.length>0 && <ul className="selection-list" aria-label="Seçili merkezler">{comparison.map(r=><li key={r.id}><button className="text-link" onClick={()=>toggle(r.id)} aria-label={shortName(r)+' seçimden çıkar'}>{shortName(r)} <span aria-hidden="true">×</span></button></li>)}</ul>}
-          <button className="primary-action wide" disabled={selected.length<2} onClick={()=>comparisonRef.current?.scrollIntoView({block:'start'})}>Karşılaştır ({selected.length})</button>
-          {selected.length>0 && <button className="text-link reset-selection" onClick={()=>setSelected([])}>Seçimi temizle</button>}
+          <h2>{t('compare.title')}</h2>
+          <p>{t('compare.hint')}</p>
+          {comparison.length>0 && <ul className="selection-list" aria-label={t('compare.selected')}>{comparison.map(r=><li key={r.id}><button className="text-link" onClick={()=>toggle(r.id)} aria-label={t('compare.remove',{name:shortName(r)})}>{shortName(r)} <span aria-hidden="true">×</span></button></li>)}</ul>}
+          <button className="primary-action wide" disabled={selected.length<2} onClick={()=>comparisonRef.current?.scrollIntoView({block:'start'})}>{t('compare.button',{count:selected.length})}</button>
+          {selected.length>0 && <button className="text-link reset-selection" onClick={()=>setSelected([])}>{t('compare.clear')}</button>}
         </section>
         <section className="side-section match-callout">
-          <h2>SkiMatch</h2><p>Seviyene ve sürüş tarzına uygun merkezleri ve ekipmanları bul.</p>
-          <button className="text-link" onClick={onMatch}>Tercihlerini belirle →</button>
+          <h2>SkiMatch</h2><p>{t('match.callout')}</p>
+          <button className="text-link" onClick={onMatch}>{t('match.calloutCta')}</button>
         </section>
         <section className="side-section data-notes">
-          <h2>Veri kaynağı</h2><p>Open-Meteo model tahmini; istasyon ölçümü erişilebilir olduğunda MGM. Kaynak ve zaman her satırda gösterilir.</p>
-          <p>Kar sıralamasında yalnızca güncel, geçerli MGM ölçümleri kullanılır; diğer ölçümler nedenleriyle gösterilir.</p>
+          <h2>{t('source.title')}</h2><p>{t('source.body')}</p>
+          <p>{t('source.snow')}</p>
         </section>
       </aside>
     </div>
-    {comparison.length>=2 && <section className="comparison-section" ref={comparisonRef} aria-label="Merkez karşılaştırması">
-      <header><h2>Merkez karşılaştırması</h2><button className="text-link" onClick={()=>setSelected([])}>Seçimi temizle</button></header>
-      <div className="table-scroll" tabIndex={0} aria-label="Yatay kaydırılabilir karşılaştırma tablosu"><table><thead><tr><th scope="col">Özellik</th>{comparison.map(r=><th key={r.id} scope="col">{shortName(r)}</th>)}</tr></thead><tbody>
+    {comparison.length>=2 && <section className="comparison-section" ref={comparisonRef} aria-label={t('compare.section')}>
+      <header><h2>{t('compare.section')}</h2><button className="text-link" onClick={()=>setSelected([])}>{t('compare.clear')}</button></header>
+      <div className="table-scroll" tabIndex={0} aria-label={t('compare.scroll')}><table><thead><tr><th scope="col">{t('compare.feature')}</th>{comparison.map(r=><th key={r.id} scope="col">{shortName(r)}</th>)}</tr></thead><tbody>
         {metrics.map(([label,read])=><tr key={label}><th scope="row">{label}</th>{comparison.map(r=><td key={r.id}>{read(r,entries[r.id]?.data,entries[r.id])}</td>)}</tr>)}
-        <tr><th scope="row">Pist dağılımı (referans)</th>{comparison.map(r=><td key={r.id}><Difficulty slopes={r.slopes}/></td>)}</tr>
-        <tr><th scope="row">Kaynak / zaman</th>{comparison.map(r=><td key={r.id}><WeatherSource entry={entries[r.id]} now={now}/></td>)}</tr>
+        <tr><th scope="row">{t('m.distribution')}</th>{comparison.map(r=><td key={r.id}><Difficulty slopes={r.slopes}/></td>)}</tr>
+        <tr><th scope="row">{t('m.source')}</th>{comparison.map(r=><td key={r.id}><WeatherSource entry={entries[r.id]} now={now}/></td>)}</tr>
       </tbody></table></div>
     </section>}
   </div>;

@@ -287,3 +287,44 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .results-heading { scroll-margin-top:16px; }
 .results-heading:focus { outline:none; }
 .results-heading:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+
+/* Dil seçici */
+.primary-nav { margin-left:auto; }
+.lang-switch { display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--paper); }
+.lang-switch button { min-width:38px;min-height:30px;border-radius:999px;font-size:12px;font-weight:750;color:var(--muted);letter-spacing:.04em; }
+.lang-switch button:hover { color:var(--ink); }
+.lang-switch button[aria-pressed="true"] { background:var(--ink);color:var(--white); }
+@media(max-width:650px){
+  .masthead-inner { position:relative; }
+  .lang-switch { position:absolute;top:12px;right:16px; }
+}
+
+/* Yılbaşı dönemi (15 Aralık – 15 Ocak). Tema dönem dışında görünmez. */
+.season-banner { position:relative;overflow:hidden;background:var(--ink);color:var(--white); }
+.season-inner { position:relative;z-index:1;display:flex;align-items:center;gap:18px;max-width:1340px;margin:auto;padding:16px 32px; }
+.season-emoji { font-size:26px;line-height:1;letter-spacing:4px;flex:none; }
+.season-text { flex:1;min-width:0; }
+.season-text h2 { font-size:17px;color:var(--accent); }
+.season-text p { font-size:13px;color:#d8e2e8;margin-top:2px; }
+.season-cta { flex:none;min-height:40px;padding:8px 16px;border-radius:3px;background:var(--accent);color:var(--ink);font-size:13px;font-weight:750; }
+.season-cta:hover { background:var(--accent-hover); }
+.season-close { flex:none;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;color:#d8e2e8; }
+.season-close:hover { background:rgb(255 255 255 / .12);color:var(--white); }
+.season-banner button:focus-visible { outline-color:var(--accent);box-shadow:none; }
+.season-snow { position:absolute;inset:0;pointer-events:none; }
+.season-snow span { position:absolute;top:-20px;color:rgb(255 255 255 / .3);font-size:14px;animation:season-fall 9s linear infinite; }
+.season-snow span:nth-child(1){left:4%;animation-delay:0s}.season-snow span:nth-child(2){left:14%;animation-delay:-3s;font-size:11px}
+.season-snow span:nth-child(3){left:27%;animation-delay:-6s}.season-snow span:nth-child(4){left:41%;animation-delay:-1.5s;font-size:10px}
+.season-snow span:nth-child(5){left:56%;animation-delay:-4.5s}.season-snow span:nth-child(6){left:69%;animation-delay:-7.5s;font-size:12px}
+.season-snow span:nth-child(7){left:83%;animation-delay:-2.2s}.season-snow span:nth-child(8){left:94%;animation-delay:-5.4s;font-size:10px}
+@keyframes season-fall { to { transform:translateY(130px) rotate(180deg); } }
+.season-icon { font-size:.8em;margin-left:.15em; }
+.season-footer { color:var(--ink);font-weight:650; }
+@media(max-width:650px){
+  .season-inner { flex-wrap:wrap;gap:10px 12px;padding:14px 16px; }
+  .season-emoji { font-size:22px; }
+  .season-text { flex-basis:calc(100% - 120px); }
+  .season-cta { order:3;flex:1; }
+  .season-close { position:absolute;top:8px;right:8px; }
+  .season-snow { display:none; }
+}

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapFallback } from './MapFallback.jsx';
+import { useI18n } from './i18n.js';
 
 export default function ResortMap({ lat, lon, name, height = '190px' }) {
+  const { t } = useI18n();
   const containerRef = useRef(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,7 +49,7 @@ export default function ResortMap({ lat, lon, name, height = '190px' }) {
       <div
         ref={containerRef}
         role="region"
-        aria-label={`${name} konum haritası`}
+        aria-label={t('map.region', { name })}
         className="w-full rounded-2xl overflow-hidden border border-white/20"
         style={{ height, display: failed ? 'none' : undefined }}
       />
