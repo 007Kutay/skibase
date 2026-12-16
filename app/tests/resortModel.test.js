@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { observedSnow, rankResorts, suggestEquipment } from '../src/resortModel.js';
+import { observedSnow, observationTimeStatus, rankResorts, snowReading, sortedResorts, suggestEquipment, weatherSourceText } from '../src/resortModel.js';
 const resorts = JSON.parse(readFileSync(new URL('../src/resorts.json', import.meta.url)));
 const now = Date.parse('2026-12-16T12:00:00Z');
 const profile = { level: 'beginner', sport: 'ski', priority: 'level' };
@@ -30,6 +30,93 @@ test('zero depth is valid; errors, stale, model and timezone-ambiguous readings 
   assert.equal(observedSnow({data:{...entry(10).data, lastUpdated:'2026-12-13T00:00:00Z'}}, now), null);
   assert.equal(observedSnow({data:{...entry(10).data, lastUpdated:'2026-12-16T11:30:00'}}, now), null);
   assert.equal(observedSnow({data:{...entry(10).data, snowSource:'Open-Meteo'}}, now), null);
+});
+test('observation timestamp boundaries are inclusive and timezone-independent', () => {
+  const timestamped = time => ({ data: { ...entry(10).data, lastUpdated: time } });
+  for (const time of ['2026-12-15T12:00:00Z', '2026-12-16T15:10:00+03:00', '2026-12-16T15:10:00+0300']) {
+    assert.equal(observationTimeStatus(time, now).status, 'fresh');
+    assert.equal(observedSnow(timestamped(time), now), 10);
+  }
+  for (const [time, status] of [
+    ['2026-12-15T11:59:59.999Z', 'stale'],
+    ['2026-12-16T12:10:00.001Z', 'future'],
+    ['2026-12-16T11:30:00', 'ambiguous'],
+    ['2026-02-30T11:00:00Z', 'invalid'],
+    ['2026-12-16T25:00:00Z', 'invalid'],
+    ['not a timestamp', 'invalid'],
+    [null, 'missing'],
+  ]) {
+    assert.equal(observationTimeStatus(time, now).status, status);
+    assert.equal(observedSnow(timestamped(time), now), null);
+  }
+});
+test('Explore snow sort puts fresh readings (including zero) before invalid readings', () => {
+  const list = ['failed', 'old', 'fresh', 'zero', 'future', 'ambiguous', 'model', 'negative', 'missing'].map(id => ({ id }));
+  const entries = {
+    failed: { ...entry(250), error: 'offline' },
+    old: { data: { ...entry(180).data, lastUpdated: '2026-12-12T11:30:00Z' } },
+    fresh: entry(40),
+    zero: entry(0),
+    future: { data: { ...entry(500).data, lastUpdated: '2026-12-16T13:00:00Z' } },
+    ambiguous: { data: { ...entry(600).data, lastUpdated: '2026-12-16T11:30:00' } },
+    model: { data: { ...entry(700).data, snowSource: 'Open-Meteo' } },
+    negative: entry(-1),
+  };
+  assert.deepEqual(sortedResorts(list, entries, 'snowDepth', now).map(r => r.id),
+    ['fresh', 'zero', 'failed', 'old', 'future', 'ambiguous', 'model', 'negative', 'missing']);
+  assert.deepEqual(sortedResorts(list, {}, 'snowDepth', now), list);
+  assert.equal(list[0].id, 'failed'); // sorting never mutates the source list
+});
+test('snow detail and comparison expose the same unavailable reason, not fake zero', () => {
+  assert.deepEqual(snowReading(entry(0), now), {value:0, label:'MGM'});
+  assert.deepEqual(snowReading(entry(null), now), {value:null, label:'Ölçüm yok'});
+  for (const value of [Infinity, -1, NaN, '40']) {
+    assert.deepEqual(snowReading(entry(value), now), {value:null, label:'Geçersiz ölçüm'});
+  }
+  assert.equal(snowReading({...entry(20), loading:true}, now).label, 'Yenileniyor');
+  assert.equal(snowReading({...entry(20), error:'offline'}, now).label, 'Yenileme başarısız');
+  assert.equal(snowReading({data:{...entry(20).data, snowSource:'Open-Meteo'}}, now).label, 'Kaynak doğrulanmadı');
+});
+test('shared source text identifies each freshness failure and refresh state', () => {
+  const station = (lastUpdated, state = {}) => ({ ...state, data: { dataSource:'MGM İstasyon', snowSource:'MGM', snowDepth:5, lastUpdated } });
+  const cases = [
+    ['2026-12-15T11:59:59Z', '24 saatten eski'],
+    ['2026-12-16T13:00:00Z', 'Gelecek tarihli veri'],
+    ['2026-12-16T11:30:00', 'Saat dilimi belirsiz'],
+    ['2026-02-30T11:00:00Z', 'Geçersiz zaman'],
+    [null, 'Zaman bilgisi yok'],
+  ];
+  for (const [time, label] of cases) {
+    const data = station(time);
+    assert.match(weatherSourceText(data, now), /^Veri: MGM İstasyon/);
+    assert.ok(weatherSourceText(data, now).includes(label));
+    assert.equal(snowReading(data, now).label, label);
+  }
+  const failed = weatherSourceText(station(cases[0][0], {error:'offline'}), now);
+  assert.match(failed, /24 saatten eski.*Yenileme başarısız/);
+  assert.match(weatherSourceText(station('2026-12-16T11:30:00Z', {loading:true}), now), /Yenileniyor/);
+  assert.equal(weatherSourceText({error:'offline'}, now), 'Veri alınamadı');
+  assert.equal(weatherSourceText({loading:false}, now), 'Veri yok');
+  assert.equal(weatherSourceText(undefined, now), 'Veri yükleniyor…');
+  assert.match(weatherSourceText({data:{dataSource:'Open-Meteo (Model)',lastUpdated:'2026-12-16T11:30:00Z'}}, now), /^Veri: Open-Meteo \(Model\)/);
+});
+test('equal SkiMatch scores are deterministic and explicitly marked', () => {
+  const equal = [
+    {id:'b', slopes:{green_blue_percent:40,total_km:20}},
+    {id:'a', slopes:{green_blue_percent:40,total_km:20}},
+    {id:'c', slopes:{green_blue_percent:10,total_km:10}},
+  ];
+  const {results} = rankResorts(equal, profile, {}, now);
+  assert.deepEqual(results.map(r=>r.resort.id), ['a','b','c']);
+  assert.equal(results[0].score, results[1].score);
+  assert.ok(results[0].reasons.includes('Aynı puanda başka merkez var'));
+  assert.ok(results[1].reasons.includes('Aynı puanda başka merkez var'));
+  assert.ok(!results[2].reasons.includes('Aynı puanda başka merkez var'));
+});
+test('temperature and wind sort retain finite numeric-string values and leave missing last', () => {
+  const list = ['a','b','c','d'].map(id=>({id}));
+  const entries = {a:{data:{temperature:'1.0',windSpeed:'10.0'}}, b:{data:{temperature:'-1.0',windSpeed:'0.0'}}, c:{data:{temperature:'',windSpeed:Infinity}}, d:{data:{temperature:null,windSpeed:null}}};
+  for(const sort of ['temperature','windSpeed']) assert.deepEqual(sortedResorts(list,entries,sort,now).map(r=>r.id), ['b','a','c','d']);
 });
 test('equipment recommendations change with sport and level', () => {
   assert.equal(suggestEquipment(profile).main.name, 'Boost 500');
