@@ -77,3 +77,13 @@ Upstash bağlantı biçimi: [Upstash Redis REST API](https://upstash.com/docs/re
 ### Tasarım yönü (2026-12-16)
 
 SkiBase'in arayüzü veri odaklı dağ bülteni biçiminde yeniden düzenlendi. Fotoğraf kaynağı, lisansı ve arşiv tarihi belirtilir; pist referans bilgileri güncel işletmeci durumu olarak sunulmaz. Araştırma kaynakları, fotoğraf lisans listesi ve sürdürülebilir tasarım kontrol listesi: [AI slop tasarım rehberi](planlama/AI_SLOP_TASARIM_REHBERI.md).
+
+### Decathlon Türkiye ekipman referansı
+
+SkiMatch, `app/src/equipmentCatalog.js` içindeki elle incelenmiş Decathlon Türkiye ürün kataloğunu kullanır. 3 kayak ve 3 snowboard seviye kombinasyonu, 1 başlangıç botu, 1 kask ve 2 farklı ışık koşulu için gözlük örneği içerir. Her ürün, teknik nitelikleri, ürün numarası ve doğrudan kaynak bağlantısıyla sunulur. Beden/kişiye özel uyum mağazada uzmanla doğrulanmalıdır; marka veya model garantisi yoktur.
+
+- Kaynak inceleme tarihi: 16.12.2026. Fiyat/stok bilgisi kopyalanmaz; kullanıcı kaynağı açar.
+- [Decathlon Türkiye kayak ve snowboard ekipmanları](https://www.decathlon.com.tr/tum-sporlar/kayak-snowboard/kayak-ve-snowboard-ekipmanlari)
+- [Decathlon kayak takımı seçim rehberi](https://www.decathlon.com.tr/c/htp/kayak-takimini-beraber-secelim-mi_642acf15-9786-4999-9f9b-4329bae03f32)
+- Resmî ortaklık, yetkili satış veya canlı stok/fiyat entegrasyonu değildir. Kiralama ve mağaza stoku ayrı veri kaynakları olarak kalır.
+- Katalog kaynağı güncellendiğinde kaynak URL, inceleme tarihi, ürün teknik bilgileri ve seviye eşleşmesi yeniden kontrol edilmeli. Stok veya kampanya tahmini yapılmamalı.

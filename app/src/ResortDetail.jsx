@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { ACTION, PisteSources, WeatherSource, Difficulty, PhotoCredit, readMetric } from './ui.jsx';
 import { resortPhotos } from './resortPhotos.js';
+import { RETAIL_CATEGORIES } from './equipmentCatalog.js';
 import { shortName } from './resortModel.js';
 import { MapErrorBoundary } from './MapFallback.jsx';
 const ResortMap=lazy(()=>import('./ResortMap.jsx'));
@@ -42,6 +43,7 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
         <h2>Ekipman ve kiralama</h2><p className="muted">Fiyat veya stok bilgisi henüz doğrulanmadı.</p>
         <dl className="rental-list">{r.rentals?.map(item=><div key={item.item}><dt>{item.item}<span>{item.desc}</span></dt><dd>{item.price_day==null?'Fiyat yok':item.price_day.toLocaleString('tr-TR')+' ₺/gün'}</dd></div>)}</dl>
         <button className="primary-action" onClick={onMatch}>Seviyene uygun ekipmanı bul →</button>
+        <div className="retail-reference"><h3>Satın alma referansı</h3><p className="muted small">Decathlon Türkiye katalog bağlantıları. Bunlar kayak merkezinin kiralama fiyatı veya stoğu değildir.</p><ul className="link-list">{RETAIL_CATEGORIES.map(item=><li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a></li>)}</ul></div>
       </section>
     </div>
   </div>;

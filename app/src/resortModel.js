@@ -54,15 +54,4 @@ export function rankResorts(resorts, profile, entries = {}, now = Date.now()) {
   return { results, snowUsed };
 }
 
-export function suggestEquipment({ sport, level }) {
-  const beginner = level === 'beginner';
-  const advanced = level === 'advanced';
-  const main = sport === 'snowboard'
-    ? (beginner ? 'Yumuşak flex all-mountain snowboard' : advanced ? 'Sürüş tarzına göre orta/sert flex snowboard' : 'Orta flex all-mountain snowboard')
-    : (beginner ? 'Kolay dönüşlü, yumuşak flex pist kayağı' : advanced ? 'Sürüş tarzına ve zemine uygun performans kayağı' : 'Orta flex pist veya all-mountain kayağı');
-  return [
-    { name: main, detail: 'Boy, kilo, bot numarası ve sürüş tarzına göre uzmanla ölçülendir.' },
-    { name: 'Kask ve uygun bot', detail: 'Uyumu mağazada dene; bağlama ayarını yetkili personele yaptır.' },
-    { name: 'Gözlük ve katmanlı giysi', detail: 'Cam kategorisini görüş ve ışık koşullarına göre seç.' },
-  ];
-}
+export { suggestEquipment } from './equipmentCatalog.js';

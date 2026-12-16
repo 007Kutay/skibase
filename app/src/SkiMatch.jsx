@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { LEVELS, PRIORITIES, rankResorts, shortName, suggestEquipment } from './resortModel.js';
+import { LEVELS, PRIORITIES, rankResorts, shortName } from './resortModel.js';
 import { WeatherSource } from './ui.jsx';
+import EquipmentGuide from './EquipmentGuide.jsx';
 const SPORTS=[{id:'ski',label:'Kayak'},{id:'snowboard',label:'Snowboard'}];
 function Choices({label,name,options,value,change}){
   return <fieldset className="choice-field"><legend>{label}</legend>
@@ -32,10 +33,9 @@ export default function SkiMatch({resorts,entries,onSelect}){
             <div><h3>{shortName(resort)} <span>{resort.city}</span></h3><p>{reasons.join(' · ')}</p><WeatherSource entry={entries[resort.id]}/></div>
             <button className="text-link" onClick={()=>onSelect(resort)}>Detay →</button>
           </li>)}</ol>
-          <section className="equipment-list"><h2>Ekipman önerileri</h2><p className="muted small">Genel rehberdir; stok veya marka garantisi değildir.</p>
-          <dl>{suggestEquipment(submitted).map(item=><div key={item.name}><dt>{item.name}</dt><dd>{item.detail}</dd></div>)}</dl></section>
+          <EquipmentGuide profile={submitted}/>
           <p className="warning-text">Bu öneriler açık pist veya güvenli kayak koşulu garantisi değildir.</p>
-        </>:<section className="match-explanation"><h2>Öneriler nasıl hazırlanıyor?</h2><p>Merkezler, seviyene uygun pistlerin referans payına göre sıralanır. Önceliğin uzun pist ağıysa toplam uzunluk da hesaba katılır. Kar önceliğinde yalnızca dört merkezin de güncel, karşılaştırılabilir ölçümü varsa kar verisi kullanılır.</p><p>Ekipman önerileri spor ve deneyim seviyene göre oluşturulur.</p></section>}
+        </>:<section className="match-explanation"><h2>Öneriler nasıl hazırlanıyor?</h2><p>Merkezler, seviyene uygun pistlerin referans payına göre sıralanır. Önceliğin uzun pist ağıysa toplam uzunluk da hesaba katılır. Kar önceliğinde yalnızca dört merkezin de güncel, karşılaştırılabilir ölçümü varsa kar verisi kullanılır.</p><p>Ekipman örnekleri Decathlon Türkiye kataloğundan, spor ve deneyim seviyene göre seçilir.</p></section>}
       </div>
     </div>
   </div>;

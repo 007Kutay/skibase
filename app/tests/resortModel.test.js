@@ -32,7 +32,7 @@ test('zero depth is valid; errors, stale, model and timezone-ambiguous readings 
   assert.equal(observedSnow({data:{...entry(10).data, snowSource:'Open-Meteo'}}, now), null);
 });
 test('equipment recommendations change with sport and level', () => {
-  assert.match(suggestEquipment(profile)[0].name, /kayağı/);
-  assert.match(suggestEquipment({...profile, sport:'snowboard'})[0].name, /snowboard/);
-  assert.notEqual(suggestEquipment(profile)[0].name, suggestEquipment({...profile, level:'advanced'})[0].name);
+  assert.equal(suggestEquipment(profile).main.name, 'Boost 500');
+  assert.equal(suggestEquipment({...profile, sport:'snowboard'}).main.id, '8996555');
+  assert.notEqual(suggestEquipment(profile).main.id, suggestEquipment({...profile, level:'advanced'}).main.id);
 });
