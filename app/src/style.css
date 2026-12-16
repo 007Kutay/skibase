@@ -284,3 +284,6 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .retail-reference { border-top:1px solid var(--line);padding-top:12px; margin-top:8px;width:100%; }
 .retail-reference p { margin-top:5px; }
 @media(max-width:650px){.equipment-guide-header,.catalog-category { align-items:flex-start;flex-direction:column;gap:4px; }.catalog-product { grid-template-columns:1fr;gap:3px; }.catalog-category .equipment-source-link { min-height:36px; }}
+.results-heading { scroll-margin-top:16px; }
+.results-heading:focus { outline:none; }
+.results-heading:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }

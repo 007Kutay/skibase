@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LEVELS, PRIORITIES, rankResorts, shortName } from './resortModel.js';
 import { WeatherSource } from './ui.jsx';
 import EquipmentGuide from './EquipmentGuide.jsx';
@@ -10,7 +10,19 @@ function Choices({label,name,options,value,change}){
 }
 export default function SkiMatch({resorts,entries,onSelect}){
   const [profile,setProfile]=useState({level:'intermediate',sport:'snowboard',priority:'level'}),[submitted,setSubmitted]=useState(null);
+  const resultsRef=useRef(null);
   const update=key=>value=>setProfile(prev=>({...prev,[key]:value}));
+  // Mobilde sonuçlar formun altında kalıyor; gönderimden sonra başlığa odaklan ve görünür değilse kaydır.
+  useEffect(()=>{
+    const heading=resultsRef.current;
+    if(!submitted||!heading) return;
+    heading.focus({preventScroll:true});
+    const {top,bottom}=heading.getBoundingClientRect();
+    if(top<0||bottom>window.innerHeight){
+      const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      heading.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
+    }
+  },[submitted]);
   const match=submitted&&rankResorts(resorts,submitted,entries);
   const changed=submitted&&Object.keys(profile).some(key=>profile[key]!==submitted[key]);
   return <div className="match-page">
@@ -26,7 +38,7 @@ export default function SkiMatch({resorts,entries,onSelect}){
       <div className="match-result" aria-live="polite">
         {changed&&<p className="warning-text">Tercihlerin değişti. Önerileri yeniden oluştur.</p>}
         {match ? <>
-          <h2>Merkez önerileri</h2>
+          <h2 ref={resultsRef} tabIndex={-1} className="results-heading">Merkez önerileri</h2>
           <p className="muted small">{submitted.priority==='snow'&&!match.snowUsed?'Dört merkez için karşılaştırılabilir güncel kar ölçümü yok. Sıralama yalnızca seviyeye göre yapıldı.':'Sıralama, referans pist dağılımı ve seçtiğin önceliğe dayanır.'} Spor türü ekipman seçimini belirler.</p>
           <ol className="match-list">{match.results.map(({resort,reasons})=><li key={resort.id}>
             <img src={'/resorts/'+resort.id+'.webp'} alt="" loading="lazy" width="100" height="70"/>
