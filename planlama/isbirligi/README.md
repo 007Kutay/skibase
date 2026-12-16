@@ -2,6 +2,8 @@
 
 Güncelleme: 16.12.2026 · Proje sahibi: Kutay Necdet Şen
 
+> **Düzen değişti (16.12.2026, 19:14):** Kutay'ın kararıyla projeye yalnızca Claude Code devam ediyor. ChatGPT/Codex'in açık işleri (SKB-102 PR #10, SKB-104 PR #9) Claude'a geçti. Aşağıdaki iki ajanlı akış ve tablolar geçmiş kayıt olarak duruyor; güncel durum issue yorumlarında.
+
 Bu bölüm iki bağımsız asistanın aynı GitHub reposunda planlı, izlenebilir çalışması içindir. Ortak dosyalar ve GitHub kayıtları kullanılır. Claude Code SKB-101 görevini üstlendi, raporunu PR #5 ile devretti ve SKB-102'yi inceledi (issue #4). Yeni görevlerde gerçek CLAIM/HANDOFF/REVIEW kayıtları beklenir.
 
 ## Başlangıç noktası
