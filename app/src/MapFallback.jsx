@@ -1,11 +1,13 @@
 import { Component } from 'react';
+import { useI18n } from './i18n.js';
 
 export function MapFallback({ lat, lon, name, height = '100%' }) {
+  const { t } = useI18n();
   return (
     <div style={{ height }} className="map-fallback">
-      <p className="text-sm font-semibold">Konum haritası görüntülenemiyor</p>
-      <p className="muted small">Tarayıcı veya harita servisi etkileşimli haritayı yükleyemedi. Merkez konumunu ayrı haritada açabilirsin.</p>
-      <a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=12/${lat}/${lon}`} target="_blank" rel="noopener noreferrer" className="text-link">{name} · OpenStreetMap'te aç ↗</a>
+      <p className="text-sm font-semibold">{t('map.failTitle')}</p>
+      <p className="muted small">{t('map.failBody')}</p>
+      <a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=12/${lat}/${lon}`} target="_blank" rel="noopener noreferrer" className="text-link">{t('map.openOsm', { name })}</a>
     </div>
   );
 }

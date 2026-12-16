@@ -1,4 +1,5 @@
 // Existing repository values are reference data, not operator-confirmed live piste information.
+import { locale, phrase, translate } from './i18n.js';
 export const LEVELS = [
   { id: 'beginner', label: 'Başlangıç', slope: 'green_blue_percent', color: 'Mavi / yeşil' },
   { id: 'intermediate', label: 'Orta', slope: 'red_percent', color: 'Kırmızı' },
@@ -18,9 +19,11 @@ export function shortName(resort) {
 const MAX_OBSERVATION_AGE = 24 * 60 * 60 * 1000;
 const FUTURE_TOLERANCE = 10 * 60 * 1000;
 const EXPLICIT_ZONE = /(?:Z|[+-]\d{2}:?\d{2})$/i;
-const dateFormatter = new Intl.DateTimeFormat('tr-TR', {
-  dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul',
-});
+const dateFormatters = {};
+function formatDate(timestamp, lang) {
+  dateFormatters[lang] ??= new Intl.DateTimeFormat(locale(lang), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+  return dateFormatters[lang].format(timestamp);
+}
 
 export function parseObservationTime(value) {
   // A source timestamp without an explicit timezone is not reliable for freshness comparisons.
@@ -49,40 +52,38 @@ export function observationTimeStatus(value, now = Date.now()) {
   return { status: 'fresh', timestamp };
 }
 
-const timeLabels = {
-  missing: 'Zaman bilgisi yok',
-  ambiguous: 'Saat dilimi belirsiz',
-  invalid: 'Geçersiz zaman',
-  future: 'Gelecek tarihli veri',
-  stale: '24 saatten eski',
-};
+const TIME_STATUSES = new Set(['missing', 'ambiguous', 'invalid', 'future', 'stale']);
+const timeLabel = (status, lang) => TIME_STATUSES.has(status) ? translate(lang, 'time.' + status) : null;
 
-export function weatherSourceText(entry, now = Date.now()) {
-  if (!entry?.data) return entry?.error ? 'Veri alınamadı' : entry?.loading !== false ? 'Veri yükleniyor…' : 'Veri yok';
+export function weatherSourceText(entry, now = Date.now(), lang = 'tr') {
+  if (!entry?.data) return translate(lang, entry?.error ? 'src.failed' : entry?.loading !== false ? 'src.loading' : 'src.none');
   const { status, timestamp } = observationTimeStatus(entry.data.lastUpdated, now);
-  const parts = ['Veri: ' + (entry.data.dataSource || 'Kaynak bilinmiyor')];
-  if (timestamp !== null) parts.push(dateFormatter.format(timestamp));
-  if (timeLabels[status]) parts.push(timeLabels[status]);
-  if (entry.error) parts.push('Yenileme başarısız');
-  else if (entry.loading) parts.push('Yenileniyor');
+  const source = entry.data.dataSource ? phrase(entry.data.dataSource, lang) : translate(lang, 'src.unknown');
+  const parts = [translate(lang, 'src.prefix') + ': ' + source];
+  if (timestamp !== null) parts.push(formatDate(timestamp, lang));
+  const label = timeLabel(status, lang);
+  if (label) parts.push(label);
+  if (entry.error) parts.push(translate(lang, 'src.refreshFailed'));
+  else if (entry.loading) parts.push(translate(lang, 'src.refreshing'));
   return parts.join(' · ');
 }
 
 // keepWhileLoading: ekranda, yenileme sürerken son geçerli MGM ölçümünü göstermek için.
 // Sıralama (observedSnow) bunu kullanmaz; yenilenen veri sonuç gelene kadar karşılaştırmaya girmez.
-export function snowReading(entry, now = Date.now(), { keepWhileLoading = false } = {}) {
+export function snowReading(entry, now = Date.now(), { keepWhileLoading = false, lang = 'tr' } = {}) {
+  const t = key => translate(lang, key);
   const data = entry?.data;
-  if (data?.snowDepth == null) return { value: null, label: 'Ölçüm yok' };
+  if (data?.snowDepth == null) return { value: null, label: t('snow.none') };
   if (typeof data.snowDepth !== 'number' || !Number.isFinite(data.snowDepth) || data.snowDepth < 0)
-    return { value: null, label: 'Geçersiz ölçüm' };
-  if (data.snowSource !== 'MGM') return { value: null, label: 'Kaynak doğrulanmadı' };
-  if (entry.error) return { value: null, label: 'Yenileme başarısız' };
+    return { value: null, label: t('snow.invalid') };
+  if (data.snowSource !== 'MGM') return { value: null, label: t('snow.unverified') };
+  if (entry.error) return { value: null, label: t('snow.refreshFailed') };
   const { status } = observationTimeStatus(data.lastUpdated, now);
   if (entry.loading) return keepWhileLoading && status === 'fresh'
-    ? { value: data.snowDepth, label: 'MGM · yenileniyor' }
-    : { value: null, label: 'Yenileniyor' };
-  if (status !== 'fresh') return { value: null, label: timeLabels[status] };
-  return { value: data.snowDepth, label: 'MGM' };
+    ? { value: data.snowDepth, label: t('snow.keeping') }
+    : { value: null, label: t('snow.refreshing') };
+  if (status !== 'fresh') return { value: null, label: timeLabel(status, lang) };
+  return { value: data.snowDepth, label: t('snow.mgm') };
 }
 
 export function observedSnow(entry, now = Date.now()) {
@@ -109,7 +110,7 @@ export function sortedResorts(resorts, entries = {}, sort = 'default', now = Dat
   });
 }
 
-export function rankResorts(resorts, profile, entries = {}, now = Date.now()) {
+export function rankResorts(resorts, profile, entries = {}, now = Date.now(), lang = 'tr') {
   const level = LEVELS.find(item => item.id === profile.level);
   if (!level || !PRIORITIES.some(item => item.id === profile.priority)) return { results: [], snowUsed: false };
   const snows = resorts.map(resort => observedSnow(entries[resort.id], now));
@@ -126,15 +127,15 @@ export function rankResorts(resorts, profile, entries = {}, now = Date.now()) {
       : profile.priority === 'distance'
         ? 0.4 * levelScore + 0.6 * lengthScore
         : levelScore;
-    const reasons = [`${level.color} pist payı: %${share} (referans veri)`];
-    if (profile.priority === 'distance') reasons.push(`Pist ağı: ${resort.slopes.total_km} km (referans veri)`);
-    if (snowUsed) reasons.push(`MGM kar ölçümü: ${snows[i]} cm`);
+    const reasons = [translate(lang, 'reason.share', { color: translate(lang, 'color.' + level.id), share })];
+    if (profile.priority === 'distance') reasons.push(translate(lang, 'reason.network', { km: resort.slopes.total_km }));
+    if (snowUsed) reasons.push(translate(lang, 'reason.snow', { cm: snows[i] }));
     return { resort, score, reasons };
   }).sort((a, b) => b.score - a.score || a.resort.id.localeCompare(b.resort.id));
   const countByScore = new Map();
   results.forEach(({ score }) => countByScore.set(score, (countByScore.get(score) || 0) + 1));
   results.forEach(result => {
-    if (countByScore.get(result.score) > 1) result.reasons.push('Aynı puanda başka merkez var');
+    if (countByScore.get(result.score) > 1) result.reasons.push(translate(lang, 'reason.tie'));
   });
   return { results, snowUsed };
 }
