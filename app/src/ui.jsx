@@ -1,27 +1,38 @@
 import { weatherSourceText } from './resortModel.js';
 import { resortPhotos } from './resortPhotos.js';
+import { useI18n } from './i18n.js';
 
 export const GLASS = 'plain-section';
 export const ACTION = 'action-button';
 export function WeatherSource({ entry, now }) {
-  return <span className="source-text">{weatherSourceText(entry, now)}</span>;
+  const { lang } = useI18n();
+  return <span className="source-text">{weatherSourceText(entry, now, lang)}</span>;
 }
 export function PisteSources({ resort }) {
-  return <ul className="link-list">{resort.piste_sources?.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a></li>)}</ul>;
+  const { p } = useI18n();
+  return <ul className="link-list">{resort.piste_sources?.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{p(source.label)} ↗</a></li>)}</ul>;
+}
+export function photoDescription(photo, lang) {
+  return lang === 'en' ? photo.descriptionEn : photo.description;
 }
 export function PhotoCredit({ resort }) {
-  const p = resortPhotos[resort.id];
+  const { lang, t } = useI18n();
+  const photo = resortPhotos[resort.id];
   // Çekim yılı arşiv fotoğrafına aittir; hava verisinin zamanı WeatherSource'ta "Veri:" ile ayrı gösterilir.
-  return <span>{p.description} · Çekim: {p.year} · Fotoğraf: {p.author} · Lisans: <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a> (WebP, küçültüldü) · <a href={p.source} target="_blank" rel="noopener noreferrer">Fotoğrafın kaynak sayfası ↗</a></span>;
+  return <span>{photoDescription(photo, lang)} · {t('photo.shot')}: {photo.year} · {t('photo.by')}: {photo.author} · {t('photo.license')}: <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a> {t('photo.resized')} · <a href={photo.source} target="_blank" rel="noopener noreferrer">{t('photo.source')}</a></span>;
 }
 export function Difficulty({ slopes }) {
+  const { t } = useI18n();
   return <div className="difficulty">
     <div className="difficulty-bar" aria-hidden="true">
       <span className="easy" style={{width:slopes.green_blue_percent+'%'}}/>
       <span className="medium" style={{width:slopes.red_percent+'%'}}/>
       <span className="hard" style={{width:slopes.black_percent+'%'}}/>
     </div>
-    <div className="difficulty-legend"><span>Mavi/yeşil %{slopes.green_blue_percent}</span><span>Kırmızı %{slopes.red_percent}</span><span>Siyah %{slopes.black_percent}</span></div>
+    <div className="difficulty-legend"><span>{t('diff.easy')} %{slopes.green_blue_percent}</span><span>{t('diff.medium')} %{slopes.red_percent}</span><span>{t('diff.hard')} %{slopes.black_percent}</span></div>
   </div>;
 }
 export function readMetric(value, unit) { return value == null ? '—' : value + ' ' + unit; }
+export function SeasonIcon({ icon }) {
+  return icon ? <span className="season-icon" aria-hidden="true"> {icon}</span> : null;
+}
