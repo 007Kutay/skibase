@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { ACTION, PisteSources, WeatherSource, Difficulty, PhotoCredit, SeasonIcon, photoDescription, readMetric } from './ui.jsx';
-import { locale, useI18n } from './i18n.js';
+import { locale, percent, useI18n } from './i18n.js';
 import { resortPhotos } from './resortPhotos.js';
 import { RETAIL_CATEGORIES } from './equipmentCatalog.js';
 import { shortName, snowReading } from './resortModel.js';
@@ -22,7 +22,7 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
         <dl className="detail-metrics">
           <div><dt>{t('m.snow')}</dt><dd>{snow.value==null?snow.label:readMetric(snow.value,'cm')}</dd></div>
           <div><dt>{t('m.wind')}</dt><dd>{readMetric(d?.windSpeed,t('unit.wind'))}</dd></div>
-          <div><dt>{t('detail.humidity')}</dt><dd>{d?.humidity==null?'—':d.humidity+'%'}</dd></div>
+          <div><dt>{t('detail.humidity')}</dt><dd>{d?.humidity==null?'—':percent(lang, d.humidity)}</dd></div>
         </dl>
         {d?.liftWarning && <p className="warning-text">{t('detail.windWarning')}</p>}
         <h3>{t('detail.forecast')}</h3><p className="source-text">{d?.forecastSource||t('detail.noForecastSource')} · {t('detail.minMax')}</p>

@@ -1,31 +1,39 @@
-# SkiBase
+<div align="center">
 
-Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve hangi ekipmanı seçeceğini bilmeme sorununu, Uludağ, Erciyes, Palandöken ve Kartalkaya'nın hava ve kar verisini kaynağı ve saatiyle gösterip seviyeye göre merkez ve ekipman önerisi vererek çözen web uygulaması.
+# ❄️ SkiBase
 
-**Canlı:** https://skibase-cyan.vercel.app · **English:** https://skibase-cyan.vercel.app/?lang=en
+**🎄 2027 season edition · Happy New Year! 🎆**
 
-![Merkezler: iki merkezi seçip karşılaştırma ve merkez detayını açma](docs/img/merkezler.gif)
+A web app for people heading to the slopes who don't know which resort suits their level or which gear to pick. It shows the weather and snow data for Uludağ, Erciyes, Palandöken and Kartalkaya with its source and time, then suggests resorts and gear for your level.
 
-## Ne yapıyor
+**[🎿 Open SkiBase](https://skibase-cyan.vercel.app/?lang=en)** · [Türkçe sürüm](https://skibase-cyan.vercel.app)
 
-- **Merkezler:** Dört merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. En fazla dört merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca 5 günlük tahmin, pist bilgisi ve işletmecinin kendi sayfalarına bağlantılar açılıyor.
-- **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
-- **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
-- **Türkçe / English:** Sağ üstteki TR/EN düğmesiyle bütün arayüz, hava durumu açıklamaları ve ekipman önerileri İngilizceye geçiyor. Seçim tarayıcıda hatırlanıyor; `?lang=en` bağlantısı doğrudan İngilizce açıyor.
-- **Yeni yıl teması:** 15 Aralık–15 Ocak arasında (İstanbul saatiyle) üstte kapatılabilir bir "Mutlu yıllar" bandı, kar tanesi animasyonu ve emojili başlıklar çıkıyor. Hareket azaltma ayarı açıksa animasyon durur, mobilde gizlenir.
+🇬🇧 English · [🇹🇷 Türkçe README](README.tr.md)
 
-![SkiMatch: başlangıç seviye kayak için merkez sıralaması ve ekipman önerileri](docs/img/skimatch.gif)
+</div>
 
-## Veriyi nasıl ele alıyor
+![Resorts: comparing two resorts side by side and opening the resort detail](docs/img/resorts-en.gif)
 
-- **Hava:** Hava ve rüzgâr Open-Meteo modelinden geliyor. MGM istasyonuna ulaşılabildiğinde istasyon ölçümü kullanılıyor ve kaynak satırında "MGM İstasyon" yazıyor.
-- **Kar:** Kar kalınlığı yalnızca MGM istasyonundan alınıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz bir ölçüm sıralamaya girmiyor; ekranda nedeniyle birlikte gösteriliyor. Ölçüm yoksa sıfır yazılmıyor, "Ölçüm yok" yazılıyor.
-- **Pist bilgisi:** Pist uzunlukları ve zorluk oranları referans veri; işletmeci tarafından güncel olarak doğrulanmadı. Açık/kapalı pist ve lift durumu gösterilmiyor; işletmecinin sayfasına bağlantı veriliyor.
-- **Ekipman:** Fiyat ve stok bilgisi kopyalanmıyor. Ürün fotoğrafı ve güncel fiyat Decathlon'un ürün sayfasında. SkiBase, Decathlon'un resmi aracı değil.
+## ✨ What it does
 
-## Kurulum
+- 🏔️ **Resorts:** Temperature, snow depth and wind for four resorts side by side. Every row says where the data comes from and what time it belongs to. Pick up to four resorts and compare them in one table. Open a resort for a 5-day forecast, piste information and links to the operator's own pages.
+- 🎿 **SkiMatch:** Choose your level (beginner, intermediate, advanced), your sport (ski, snowboard) and your priority. Resorts are ranked accordingly, and every place in the ranking comes with its reason. Below that are gear examples for your level from the Decathlon Türkiye catalogue, with links to the product pages.
+- 💌 **Feedback:** An anonymous form that asks for no name or e-mail. Messages reach the developer's inbox through Web3Forms.
+- 🌍 **Turkish / English:** The TR/EN switch in the top right changes the whole interface, including weather descriptions and gear suggestions. The choice is remembered in the browser, and `?lang=en` opens the app straight in English.
+- 🎆 **New Year theme:** From 15 December to 15 January (Istanbul time) a dismissible "Happy New Year" banner, falling snow and emoji headings appear. The snow stops when reduced motion is on and is hidden on phones.
 
-Node.js 20.19 veya 22.12 ve üstü gerekir.
+![SkiMatch: resort ranking and gear suggestions for a beginner skier](docs/img/skimatch-en.gif)
+
+## 🌨️ How it treats the data
+
+- **Weather:** Temperature and wind come from the Open-Meteo model. When an MGM (Turkish State Meteorological Service) station can be reached, its reading is used and the source line says "MGM station".
+- **Snow:** Snow depth is taken only from MGM stations. A reading that is older than 24 hours, dated in the future or has an unclear time zone is left out of the ranking and shown with the reason. With no reading, the app says "No reading" instead of zero.
+- **Pistes:** Piste lengths and difficulty shares are reference data and have not been confirmed as current by the operators. Open/closed pistes and lift status are not shown; the app links to the operator's page instead.
+- **Gear:** Prices and stock are not copied. Product photos and current prices are on Decathlon's product pages. SkiBase is not an official Decathlon tool.
+
+## 🛠️ Getting started
+
+Requires Node.js 20.19, or 22.12 and later.
 
 ```bash
 git clone https://github.com/007Kutay/skibase.git
@@ -34,33 +42,41 @@ npm ci
 npm run dev      # http://localhost:5173
 ```
 
-Test ve üretim derlemesi:
+Tests and production build:
 
 ```bash
 npm test
 npm run build
 ```
 
-Uygulama `app/` klasöründe. Vercel'de Root Directory `app` olarak ayarlı. MGM verisi tarayıcıdan doğrudan alınamadığı için geliştirmede Vite proxy'si, canlıda `app/api/mgm` sunucusuz fonksiyonu kullanılıyor. Herhangi bir gizli anahtar gerekmiyor. Web3Forms erişim anahtarı herkese açık olacak şekilde tasarlandığı için `app/src/feedbackService.js` içinde duruyor.
+The app lives in `app/`, and Vercel's Root Directory is set to `app`. Browsers can't call MGM directly, so development uses a Vite proxy and production uses the `app/api/mgm` serverless function. No secret keys are needed. The Web3Forms access key is public by design and sits in `app/src/feedbackService.js`.
 
-## Kullanılanlar
+## 🧰 Built with
 
-React 19, Vite, Tailwind CSS 4, MapLibre GL (merkez konum haritası, istenince yükleniyor), Open-Meteo, MGM, Web3Forms, Vercel.
+React 19, Vite, Tailwind CSS 4, MapLibre GL (resort location map, loaded on demand), Open-Meteo, MGM, Web3Forms, Vercel.
 
-## Dosyalar
+## 📁 Files
 
-| Yol | İçerik |
+| Path | What's inside |
 | --- | --- |
-| `app/src/Explore.jsx` | Merkezler ekranı ve karşılaştırma |
-| `app/src/SkiMatch.jsx`, `EquipmentGuide.jsx` | Seviyeye göre öneri ve ekipman |
-| `app/src/resortModel.js` | Sıralama ve veri geçerlilik kuralları |
-| `app/src/weatherService.js` | MGM ve Open-Meteo bağlantısı |
-| `app/src/equipmentCatalog.js` | İncelenmiş Decathlon Türkiye ürün listesi |
-| `app/tests/` | Otomatik testler |
-| `docs/` | Ekran kayıtları (GIF) ve teknik notlar |
+| `app/src/Explore.jsx` | Resorts screen and comparison |
+| `app/src/SkiMatch.jsx`, `EquipmentGuide.jsx` | Level-based suggestions and gear |
+| `app/src/resortModel.js` | Ranking and data validity rules |
+| `app/src/weatherService.js` | MGM and Open-Meteo connection |
+| `app/src/equipmentCatalog.js` | Reviewed Decathlon Türkiye product list (TR + EN) |
+| `app/src/i18n.js` | Turkish and English text |
+| `app/src/season.js` | New Year theme dates |
+| `app/tests/` | Automated tests |
+| `docs/` | Screen recordings (GIF) and technical notes |
 
-Ayrıntılı teknik notlar: [docs/teknik-notlar.md](docs/teknik-notlar.md)
+More detail: [docs/technical-notes.md](docs/technical-notes.md)
 
-## Lisans
+## 📜 Licence
 
-Kod [MIT](LICENSE) lisanslı. Merkez fotoğrafları Wikimedia Commons'tan alındı; her birinin fotoğrafçısı ve CC lisansı uygulamadaki "Fotoğraf bilgisi ve kaynaklar" bölümünde yazıyor. Plus Jakarta Sans yazı tipi [SIL Open Font License](app/public/fonts/OFL.txt) ile kullanılıyor.
+The code is [MIT](LICENSE) licensed. Resort photos come from Wikimedia Commons; each photographer and CC licence is listed in the app under "Photo credits and sources". The Plus Jakarta Sans font is used under the [SIL Open Font License](app/public/fonts/OFL.txt).
+
+<div align="center">
+
+⛷️ Have a snowy 2027 on the slopes! ❄️
+
+</div>

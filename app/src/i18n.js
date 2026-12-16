@@ -5,6 +5,9 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export const LANGS = ['tr', 'en'];
+
+// Türkçede yüzde işareti sayıdan önce (%45), İngilizcede sonra (45%) yazılır.
+export function percent(lang, value) { return lang === 'en' ? value + '%' : '%' + value; }
 const STORAGE_KEY = 'skibase-lang';
 
 export function initialLang() {
