@@ -8,7 +8,7 @@ const ResortMap=lazy(()=>import('./ResortMap.jsx'));
 
 export default function ResortDetail({selectedResort:r, entry, refresh, loading, onBack, onMatch}) {
   const [showMap,setShowMap]=useState(false),d=entry?.data,p=resortPhotos[r.id];
-  const now=Date.now(),snow=snowReading(entry,now);
+  const now=Date.now(),snow=snowReading(entry,now,{keepWhileLoading:true});
   return <div className="detail-page">
     <button className="text-link back-link" onClick={onBack}>← Tüm merkezler</button>
     <header className="page-heading explore-heading"><div><h1>{shortName(r)}</h1><p>{r.city} · Kayak merkezi</p></div><button className={ACTION} onClick={refresh} disabled={loading}>{loading?'Yenileniyor…':'Verileri yenile'}</button></header>
@@ -26,7 +26,7 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
         <h3>5 günlük tahmin</h3><p className="source-text">{d?.forecastSource||'Tahmin kaynağı yok'} · Min. / maks. °C</p>
         {d?.forecast?.length ? <table className="forecast-table"><tbody>{d.forecast.slice(0,5).map((f,i)=><tr key={i}><th scope="row">{f.dayName}</th><td>{f.description||'—'}</td><td>{f.minTemp??'—'}° / {f.maxTemp??'—'}°</td></tr>)}</tbody></table> : <p className="muted">Tahmin verisi bulunamadı.</p>}
       </section>
-      <figure className="detail-photo"><img src={'/resorts/'+r.id+'.webp'} alt={p.description} width="800" height="500" decoding="async"/><figcaption><strong>Arşiv fotoğrafı · {p.year}</strong><br/><PhotoCredit resort={r}/></figcaption></figure>
+      <figure className="detail-photo"><img src={'/resorts/'+r.id+'.webp'} alt={p.description} width="800" height="500" decoding="async"/><figcaption><strong>Arşiv fotoğrafı.</strong> Bugünkü kar durumunu göstermez.<br/><PhotoCredit resort={r}/></figcaption></figure>
     </div>
     <div className="detail-lower">
       <section className="plain-section detail-trails">

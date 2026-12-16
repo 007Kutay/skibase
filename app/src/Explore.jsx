@@ -15,7 +15,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
   const metrics=[
     ['Sıcaklık', (r,d)=>readMetric(d?.temperature,'°C')],
     ['Kar kalınlığı', (r,d,entry)=>{
-      const snow=snowReading(entry,now);
+      const snow=snowReading(entry,now,{keepWhileLoading:true});
       return snow.value==null?snow.label:readMetric(snow.value,'cm');
     }],
     ['Rüzgâr', (r,d)=>readMetric(d?.windSpeed,'km/sa')],
@@ -39,16 +39,13 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
         <div className="report-columns" aria-hidden="true"><span>Merkez / arşiv fotoğrafı</span><span>Hava</span><span>Kar</span><span>Rüzgâr</span><span>Karşılaştır</span></div>
         {sortedResorts(resorts,entries,sort,now).map((resort,index)=>{
           const entry=entries[resort.id],d=entry?.data,p=resortPhotos[resort.id];
-          const snow=snowReading(entry,now);
+          const snow=snowReading(entry,now,{keepWhileLoading:true});
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
             <div className="report-main">
-              <div className="resort-ident">
-                <a className="resort-thumb" href={p.source} target="_blank" rel="noopener noreferrer" aria-label={shortName(resort)+' fotoğraf kaynağı; '+p.year}>
-                  <img src={'/resorts/'+resort.id+'.webp'} alt={p.description} loading={index<2?'eager':'lazy'} decoding="async" width="160" height="100"/>
-                  <span>{p.year}</span>
-                </a>
-                <div><h3><button className="resort-link" onClick={()=>onSelect(resort)}>{shortName(resort)} <span aria-hidden="true">↗</span></button></h3><p className="muted">{resort.city}</p></div>
-              </div>
+              <a className="resort-ident" href={'#merkez/'+resort.id}>
+                <span className="resort-thumb"><img src={'/resorts/'+resort.id+'.webp'} alt="" loading={index<2?'eager':'lazy'} decoding="async" width="160" height="100"/></span>
+                <span className="resort-ident-text"><h3 className="resort-link">{shortName(resort)} <span aria-hidden="true">→</span></h3><span className="resort-city muted">{resort.city}</span></span>
+              </a>
               <div className="report-metric"><span className="mobile-label">Hava</span><strong>{readMetric(d?.temperature,'°C')}</strong><span>{d?.weatherDescription || 'Veri yok'}</span></div>
               <div className="report-metric"><span className="mobile-label">Kar</span><strong className={snow.value==null?'missing-value':''}>{readMetric(snow.value,'cm')}</strong><span>{snow.label}</span></div>
               <div className="report-metric"><span className="mobile-label">Rüzgâr</span><strong>{readMetric(d?.windSpeed,'km/sa')}</strong><span>{d?.liftWarning?'Rüzgâr uyarısı':''}</span></div>
@@ -58,7 +55,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
           </article>
         })}
         <div className="report-footnote"><p>Fotoğraflar arşivden alınmıştır; bugünkü koşulları göstermez. Pist ve lift durumu doğrulanmış değildir.</p>
-          <details><summary>Fotoğraf kaynakları ve lisanslar</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
+          <details><summary>Fotoğraf bilgisi ve kaynaklar</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
       </section>
       <aside className="report-sidebar" aria-label="Karar desteği">
         <section className="side-section">

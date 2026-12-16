@@ -68,15 +68,19 @@ export function weatherSourceText(entry, now = Date.now()) {
   return parts.join(' · ');
 }
 
-export function snowReading(entry, now = Date.now()) {
+// keepWhileLoading: ekranda, yenileme sürerken son geçerli MGM ölçümünü göstermek için.
+// Sıralama (observedSnow) bunu kullanmaz; yenilenen veri sonuç gelene kadar karşılaştırmaya girmez.
+export function snowReading(entry, now = Date.now(), { keepWhileLoading = false } = {}) {
   const data = entry?.data;
   if (data?.snowDepth == null) return { value: null, label: 'Ölçüm yok' };
   if (typeof data.snowDepth !== 'number' || !Number.isFinite(data.snowDepth) || data.snowDepth < 0)
     return { value: null, label: 'Geçersiz ölçüm' };
   if (data.snowSource !== 'MGM') return { value: null, label: 'Kaynak doğrulanmadı' };
   if (entry.error) return { value: null, label: 'Yenileme başarısız' };
-  if (entry.loading) return { value: null, label: 'Yenileniyor' };
   const { status } = observationTimeStatus(data.lastUpdated, now);
+  if (entry.loading) return keepWhileLoading && status === 'fresh'
+    ? { value: data.snowDepth, label: 'MGM · yenileniyor' }
+    : { value: null, label: 'Yenileniyor' };
   if (status !== 'fresh') return { value: null, label: timeLabels[status] };
   return { value: data.snowDepth, label: 'MGM' };
 }
