@@ -2,7 +2,7 @@
 
 Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve hangi ekipmanı seçeceğini bilmeme sorununu, Uludağ, Erciyes, Palandöken ve Kartalkaya'nın hava ve kar verisini kaynağı ve saatiyle gösterip seviyeye göre merkez ve ekipman önerisi vererek çözen web uygulaması.
 
-**Canlı:** https://skibase-cyan.vercel.app
+**Canlı:** https://skibase-cyan.vercel.app · **English:** https://skibase-cyan.vercel.app/?lang=en
 
 ![Merkezler: iki merkezi seçip karşılaştırma ve merkez detayını açma](docs/img/merkezler.gif)
 
@@ -11,6 +11,8 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 - **Merkezler:** Dört merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. En fazla dört merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca 5 günlük tahmin, pist bilgisi ve işletmecinin kendi sayfalarına bağlantılar açılıyor.
 - **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
 - **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
+- **Türkçe / English:** Sağ üstteki TR/EN düğmesiyle bütün arayüz, hava durumu açıklamaları ve ekipman önerileri İngilizceye geçiyor. Seçim tarayıcıda hatırlanıyor; `?lang=en` bağlantısı doğrudan İngilizce açıyor.
+- **Yeni yıl teması:** 15 Aralık–15 Ocak arasında (İstanbul saatiyle) üstte kapatılabilir bir "Mutlu yıllar" bandı, kar tanesi animasyonu ve emojili başlıklar çıkıyor. Hareket azaltma ayarı açıksa animasyon durur, mobilde gizlenir.
 
 ![SkiMatch: başlangıç seviye kayak için merkez sıralaması ve ekipman önerileri](docs/img/skimatch.gif)
 
