@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ACTION, GLASS } from './ui.jsx';
+import { ACTION } from './ui.jsx';
 
 const CATEGORIES = ['Performans', 'Tasarım ve kullanım', 'Hatalı veri', 'Yeni özellik', 'Diğer'];
 
@@ -67,44 +67,44 @@ export default function Feedback() {
   }
 
   return (
-    <section className="max-w-3xl mx-auto space-y-5" aria-labelledby="feedback-title">
-      <header className="space-y-2">
-        <h1 id="feedback-title" className="text-2xl font-bold tracking-tight">Anonim geri bildirim</h1>
-        <p className="text-sm text-white/75">SkiBase'i birlikte iyileştirelim. Hata, hız, tasarım veya yeni özellik önerilerini paylaş.</p>
+    <section className="narrow-page feedback-page" aria-labelledby="feedback-title">
+      <header className="page-heading">
+        <h1 id="feedback-title">Anonim geri bildirim</h1>
+        <p className="muted">Hata, performans, tasarım veya yeni özellik önerilerini ilet.</p>
       </header>
-      <form className={`${GLASS} p-5 sm:p-6 space-y-5`} onSubmit={submit}>
+      <form className={`feedback-form space-y-5`} onSubmit={submit}>
         <fieldset disabled={state === 'sending'} className="space-y-5">
           <div className="space-y-2">
             <label className="block text-sm font-semibold" htmlFor="category">Konu</label>
-            <select id="category" className="metric-surface w-full px-3 py-3 text-sm" value={category} onChange={e => edit(setCategory, e.target.value)}>
+            <select id="category" className="form-input w-full" value={category} onChange={e => edit(setCategory, e.target.value)}>
               {CATEGORIES.map(item => <option key={item} value={item}>{item}</option>)}
             </select>
           </div>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold mb-2">Genel deneyimin <span className="font-normal text-white/55">(isteğe bağlı)</span></legend>
+            <legend className="text-sm font-semibold mb-2">Genel deneyimin <span className="font-normal muted">(isteğe bağlı)</span></legend>
             <div className="grid grid-cols-5 gap-2">
               {[1,2,3,4,5].map(value => <label key={value} className={`action-button flex items-center justify-center gap-1 cursor-pointer ${rating === value ? 'primary-action' : ''}`}>
                 <input className="sr-only" type="radio" name="rating" checked={rating === value} value={value} onChange={() => edit(setRating, value)}/>
                 <span>{value}</span>
               </label>)}
             </div>
-            <div className="flex justify-between text-xs text-white/65"><span>Çok kötü</span><span>Çok iyi</span></div>
+            <div className="flex justify-between text-xs muted"><span>Çok kötü</span><span>Çok iyi</span></div>
           </fieldset>
           <div className="space-y-2">
             <label className="block text-sm font-semibold" htmlFor="feedback-message">Geri bildirimin</label>
-            <textarea id="feedback-message" className="metric-surface w-full min-h-36 resize-y p-3 text-sm placeholder:text-white/40" rows={5} maxLength={800} minLength={10} required value={message} onChange={e => edit(setMessage, e.target.value)} placeholder="Örn. Hava durumu kartlarının daha hızlı yüklenmesini isterim." aria-describedby="feedback-hint"/>
-            <div className="flex justify-between gap-2 text-xs text-white/65" id="feedback-hint"><span>En az 10 karakter. Kişisel bilgi yazma.</span><span>{message.length}/800</span></div>
+            <textarea id="feedback-message" className="form-input w-full min-h-36 resize-y" rows={5} maxLength={800} minLength={10} required value={message} onChange={e => edit(setMessage, e.target.value)} placeholder="Örn. Hava durumu kartlarının daha hızlı yüklenmesini isterim." aria-describedby="feedback-hint"/>
+            <div className="flex justify-between gap-2 text-xs muted" id="feedback-hint"><span>En az 10 karakter. Kişisel bilgi yazma.</span><span>{message.length}/800</span></div>
           </div>
           <div className="sr-only" aria-hidden="true"><label htmlFor="feedback-website">Web sitesi</label><input id="feedback-website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)}/></div>
         </fieldset>
-        <div className="metric-surface p-3 text-xs text-white/80 leading-relaxed">
+        <div className="privacy-note">
           Ad, e-posta veya hesap bilgisi istemiyoruz. Geri bildirim kaydına IP adresi ya da tarayıcı bilgisi eklenmez; barındırma sağlayıcıları teknik erişim günlükleri tutabilir.
         </div>
-        {availability !== 'ready' && <div className="rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-sm text-amber-100" role="status">
+        {availability !== 'ready' && <div className="warning-text" role="status">
           {availability === 'checking' ? 'Geri bildirim servisi kontrol ediliyor…' : 'Geri bildirim servisi şu anda kayıt kabul etmiyor. Mesajın gönderilmedi.'}
           {availability === 'unavailable' && <button type="button" className="ml-2 underline" onClick={() => check()}>Yeniden kontrol et</button>}
         </div>}
-        {notice && <p className={`text-sm ${state === 'success' ? 'text-emerald-200' : 'text-amber-200'}`} role={state === 'error' ? 'alert' : 'status'}>{notice}</p>}
+        {notice && <p className={state==='success'?'success-text':'warning-text'} role={state === 'error' ? 'alert' : 'status'}>{notice}</p>}
         <button className={`${ACTION} primary-action w-full sm:w-auto`} type="submit" disabled={availability !== 'ready' || state === 'sending' || message.trim().length < 10}>{state === 'sending' ? 'Gönderiliyor…' : 'Anonim olarak gönder'}</button>
       </form>
     </section>

@@ -1,76 +1,96 @@
 import { useRef, useState } from 'react';
 import { shortName } from './resortModel.js';
-import { GLASS, ACTION, WeatherSource } from './ui.jsx';
+import { resortPhotos } from './resortPhotos.js';
+import { ACTION, WeatherSource, Difficulty, PhotoCredit, readMetric } from './ui.jsx';
 
-function measurement(value, unit) {
-  return value == null ? '—' : `${value}${unit}`;
+const sorts = [{id:'default', label:'Varsayılan'}, {id:'name', label:'Merkez adı'}, {id:'temperature', label:'En düşük sıcaklık'}, {id:'windSpeed', label:'En düşük rüzgâr'}, {id:'snowDepth', label:'En fazla ölçülen kar'}];
+
+function sortedResorts(resorts, entries, sort) {
+  if(sort === 'default') return resorts;
+  return [...resorts].sort((a,b)=>{
+    if(sort === 'name') return shortName(a).localeCompare(shortName(b),'tr');
+    const av=entries[a.id]?.data?.[sort], bv=entries[b.id]?.data?.[sort];
+    if(av == null && bv == null) return 0;
+    if(av == null) return 1;
+    if(bv == null) return -1;
+    return sort === 'snowDepth' ? bv-av : av-bv;
+  });
 }
-
-function Difficulty({ slopes }) {
-  return <div>
-    <div className="h-2.5 flex rounded-full overflow-hidden bg-black/20" aria-hidden="true">
-      <div className="bg-sky-400" style={{ width: `${slopes.green_blue_percent}%` }} />
-      <div className="bg-rose-400" style={{ width: `${slopes.red_percent}%` }} />
-      <div className="bg-zinc-800 border border-white/30" style={{ width: `${slopes.black_percent}%` }} />
-    </div>
-    <div className="mt-2 flex flex-wrap justify-between gap-1 text-xs text-white/85">
-      <span>Mavi/yeşil %{slopes.green_blue_percent}</span><span>Kırmızı %{slopes.red_percent}</span><span>Siyah %{slopes.black_percent}</span>
-    </div>
-  </div>;
-}
-
-export default function Explore({ resorts, entries, onSelect, onMatch }) {
-  const [selected, setSelected] = useState([]);
-  const comparisonRef = useRef(null);
-  const toggle = id => setSelected(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]);
-  const comparison = resorts.filter(resort => selected.includes(resort.id));
-  const metrics = [
-    ['Sıcaklık', (resort, data) => measurement(data?.temperature, ' °C')],
-    ['Kar kalınlığı', (resort, data) => data?.snowDepth != null ? `${data.snowDepth} cm` : 'Veri yok'],
-    ['Rüzgâr', (resort, data) => measurement(data?.windSpeed, ' km/sa')],
-    ['Pist ağı (referans)', resort => `${resort.slopes.total_km} km`],
-    ['Mavi/yeşil pist', resort => `%${resort.slopes.green_blue_percent}`],
-    ['Kırmızı pist', resort => `%${resort.slopes.red_percent}`],
-    ['Siyah pist', resort => `%${resort.slopes.black_percent}`],
-    ['Pist / lift durumu', () => 'Doğrulanmadı'],
+export default function Explore({ resorts, entries, onSelect, onMatch, loading, refresh }) {
+  const [selected,setSelected]=useState([]);
+  const [sort,setSort]=useState('default');
+  const comparisonRef=useRef(null);
+  const toggle=id=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  const comparison=resorts.filter(r=>selected.includes(r.id));
+  const metrics=[
+    ['Sıcaklık', (r,d)=>readMetric(d?.temperature,'°C')],
+    ['Kar kalınlığı', (r,d)=>d?.snowDepth==null?'Veri yok':readMetric(d.snowDepth,'cm')],
+    ['Rüzgâr', (r,d)=>readMetric(d?.windSpeed,'km/sa')],
+    ['Pist ağı (referans)', r=>r.slopes.total_km+' km'],
+    ['Mavi/yeşil pist (referans)',r=>'%'+r.slopes.green_blue_percent],
+    ['Kırmızı pist (referans)',r=>'%'+r.slopes.red_percent],
+    ['Siyah pist (referans)',r=>'%'+r.slopes.black_percent],
+    ['Pist / lift durumu',()=> 'Doğrulanmadı'],
   ];
-  return <div className="max-w-6xl mx-auto space-y-5" aria-label="Explore">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-2xl font-bold tracking-tight">Kayak merkezlerini keşfet</h1><p className="mt-1 text-sm text-white/70">Dört merkezi koşullarına ve pist özelliklerine göre karşılaştır.</p></div>
-      {selected.length > 0 && <button className={`${ACTION} ${selected.length >= 2 ? 'primary-action' : ''}`} disabled={selected.length < 2} onClick={() => comparisonRef.current?.scrollIntoView({block:'start'})}>Karşılaştır ({selected.length}/4)</button>}
-    </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {resorts.map((resort, index) => {
-        const entry = entries[resort.id], data = entry?.data;
-        return <article className={`${GLASS} overflow-hidden flex flex-col`} key={resort.id}>
-          <div className="resort-cover relative bg-slate-800 overflow-hidden">
-            <img src={`/resorts/${resort.id}.webp`} alt="" width="1040" height="580" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" fetchPriority={index === 0 ? 'high' : 'auto'} className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/5" />
-            <a href={resort.bg_image} target="_blank" rel="noopener noreferrer" className="absolute right-3 top-3 rounded-md bg-black/65 px-2 py-1 text-[10px] text-white/90">Görsel kaynağı ↗</a><div className="absolute bottom-3 left-4"><p className="text-xs text-white/85">{resort.city}</p><h2 className="text-xl font-bold tracking-tight">{shortName(resort)}</h2></div>
-          </div>
-          <div className="p-3.5 space-y-2.5 flex flex-col flex-1">
-            <div className="grid grid-cols-3 gap-2 text-sm weather-metrics"><div><p className="text-xs text-white/65">Sıcaklık</p><p className="font-semibold">{measurement(data?.temperature, ' °C')}</p></div>
-              <div><p className="text-xs text-white/65">Kar</p><p className="font-semibold">{data?.snowDepth != null ? `${data.snowDepth} cm` : 'Veri yok'}</p></div>
-              <div><p className="text-xs text-white/65">Rüzgâr</p><p className="font-semibold">{measurement(data?.windSpeed, ' km/sa')}</p></div></div>
-            <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[11px] text-white/75">
-              <span className="font-medium text-white/90">{data?.weatherDescription || 'Koşullar bilinmiyor'}{data?.liftWarning ? ' · Rüzgâr uyarısı' : ''}</span>
-              <WeatherSource entry={entry}/>
+  return <div className="explore" aria-label="Explore">
+    <header className="page-heading explore-heading">
+      <div><h1>Dağ koşulları</h1><p>Türkiye’deki kayak merkezlerinin hava ve pist bilgileri.</p></div>
+      <button className={ACTION} onClick={refresh} disabled={loading}>{loading?'Veriler yenileniyor…':'Verileri yenile'}</button>
+    </header>
+    <div className="report-layout">
+      <section className="report-table" aria-labelledby="report-title">
+        <div className="report-toolbar">
+          <h2 id="report-title">Kayak merkezleri <span className="muted">· {resorts.length}</span></h2>
+          <label className="sort-control">Sırala <select value={sort} onChange={event=>setSort(event.target.value)}>{sorts.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+        </div>
+        <div className="report-columns" aria-hidden="true"><span>Merkez / arşiv fotoğrafı</span><span>Hava</span><span>Kar</span><span>Rüzgâr</span><span>Karşılaştır</span></div>
+        {sortedResorts(resorts,entries,sort).map((resort,index)=>{
+          const entry=entries[resort.id],d=entry?.data,p=resortPhotos[resort.id];
+          return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
+            <div className="report-main">
+              <div className="resort-ident">
+                <a className="resort-thumb" href={p.source} target="_blank" rel="noopener noreferrer" aria-label={shortName(resort)+' fotoğraf kaynağı; '+p.year}>
+                  <img src={'/resorts/'+resort.id+'.webp'} alt={p.description} loading={index<2?'eager':'lazy'} decoding="async" width="160" height="100"/>
+                  <span>{p.year}</span>
+                </a>
+                <div><h3><button className="resort-link" onClick={()=>onSelect(resort)}>{shortName(resort)} <span aria-hidden="true">↗</span></button></h3><p className="muted">{resort.city}</p></div>
+              </div>
+              <div className="report-metric"><span className="mobile-label">Hava</span><strong>{readMetric(d?.temperature,'°C')}</strong><span>{d?.weatherDescription || 'Veri yok'}</span></div>
+              <div className="report-metric"><span className="mobile-label">Kar</span><strong className={d?.snowDepth==null?'missing-value':''}>{d?.snowDepth==null?'—':readMetric(d.snowDepth,'cm')}</strong><span>{d?.snowDepth==null?'Ölçüm yok':d.snowSource||'Kaynak yok'}</span></div>
+              <div className="report-metric"><span className="mobile-label">Rüzgâr</span><strong>{readMetric(d?.windSpeed,'km/sa')}</strong><span>{d?.liftWarning?'Rüzgâr uyarısı':''}</span></div>
+              <label className="compare-check"><input type="checkbox" checked={selected.includes(resort.id)} onChange={()=>toggle(resort.id)} aria-label={shortName(resort)+' karşılaştır'}/><span>Seç</span></label>
             </div>
-            <div className="pt-2.5 border-t border-white/15"><div className="flex flex-wrap justify-between gap-1 mb-2"><p className="text-sm font-semibold">{resort.slopes.total_km} km <span className="font-normal text-white/65">· Pist ağı</span></p><span className="text-[11px] text-amber-200">Durum doğrulanmadı</span></div><Difficulty slopes={resort.slopes}/></div>
-            <div className="flex flex-wrap gap-2 mt-auto pt-2"><button className={`${ACTION} flex-1`} onClick={() => onSelect(resort)}>Merkez detayları</button>
-              <button className={`${ACTION} ${selected.includes(resort.id) ? 'bg-sky-700/70 border-sky-300' : ''}`} aria-pressed={selected.includes(resort.id)} onClick={() => toggle(resort.id)}>{selected.includes(resort.id) ? 'Seçildi ✓' : 'Karşılaştır +'}</button></div>
-          </div>
-        </article>;
-      })}
+            <div className="report-secondary"><WeatherSource entry={entry}/><span className="report-piste">{resort.slopes.total_km} km pist ağı <span className="muted">(referans)</span></span><button className="text-link" onClick={()=>onSelect(resort)}>Pist ve merkez bilgisi →</button></div>
+          </article>
+        })}
+        <div className="report-footnote"><p>Fotoğraflar arşivden alınmıştır; bugünkü koşulları göstermez. Pist ve lift durumu doğrulanmış değildir.</p>
+          <details><summary>Fotoğraf kaynakları ve lisanslar</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
+      </section>
+      <aside className="report-sidebar" aria-label="Karar desteği">
+        <section className="side-section">
+          <h2>Karşılaştırma</h2>
+          <p>İki veya daha fazla merkezi seç.</p>
+          {comparison.length>0 && <ul className="selection-list" aria-label="Seçili merkezler">{comparison.map(r=><li key={r.id}><button className="text-link" onClick={()=>toggle(r.id)} aria-label={shortName(r)+' seçimden çıkar'}>{shortName(r)} <span aria-hidden="true">×</span></button></li>)}</ul>}
+          <button className="primary-action wide" disabled={selected.length<2} onClick={()=>comparisonRef.current?.scrollIntoView({block:'start'})}>Karşılaştır ({selected.length})</button>
+          {selected.length>0 && <button className="text-link reset-selection" onClick={()=>setSelected([])}>Seçimi temizle</button>}
+        </section>
+        <section className="side-section match-callout">
+          <h2>SkiMatch</h2><p>Seviyene ve sürüş tarzına uygun merkezleri ve ekipmanları bul.</p>
+          <button className="text-link" onClick={onMatch}>Tercihlerini belirle →</button>
+        </section>
+        <section className="side-section data-notes">
+          <h2>Veri kaynağı</h2><p>Open-Meteo model tahmini; istasyon ölçümü erişilebilir olduğunda MGM. Kaynak ve zaman her satırda gösterilir.</p>
+          <p>Kar ölçümü gelmediğinde sıfır yerine “ölçüm yok” gösterilir.</p>
+        </section>
+      </aside>
     </div>
-    <section ref={comparisonRef} className={`${GLASS} p-4 space-y-3 scroll-mt-24`} aria-label="Merkez karşılaştırması">
-      <div className="flex flex-wrap justify-between items-center gap-2"><h2 className="text-lg font-bold">Karşılaştırma ({selected.length}/4)</h2>{selected.length > 0 && <button className={ACTION} onClick={() => setSelected([])}>Seçimi temizle</button>}</div>
-      {comparison.length < 2 ? <p className="text-sm text-white/75">Karşılaştırmak için en az iki merkez seç.</p> :
-        <div className="overflow-x-auto"><table className="w-full text-sm text-left min-w-max"><thead><tr><th scope="col" className="p-3">Özellik</th>{comparison.map(r => <th key={r.id} scope="col" className="p-3">{shortName(r)}</th>)}</tr></thead>
-          <tbody>{metrics.map(([label, value]) => <tr key={label} className="border-t border-white/15"><th scope="row" className="p-3 font-medium text-white/80">{label}</th>{comparison.map(r => <td key={r.id} className="p-3">{value(r, entries[r.id]?.data)}</td>)}</tr>)}
-          <tr className="border-t border-white/15"><th scope="row" className="p-3">Kaynak / zaman</th>{comparison.map(r => <td key={r.id} className="p-3 max-w-60 whitespace-normal text-xs"><WeatherSource entry={entries[r.id]}/></td>)}</tr></tbody></table></div>}
-    </section>
-    <div className={`${GLASS} p-4 flex flex-wrap items-center justify-between gap-3`}><div><h2 className="font-bold">Hangi merkez sana uygun?</h2><p className="text-sm text-white/75">Seviyen ve önceliğinle SkiMatch önerisini oluştur.</p></div><button className={ACTION} onClick={onMatch}>SkiMatch'e geç</button></div>
-    <p className="text-xs text-white/65">Pist dağılımları ve uzunlukları referans veridir. Merkez detaylarında işletmeci pist haritası ve durum bağlantıları bulunur. Görseller temsilî olabilir.</p>
+    {comparison.length>=2 && <section className="comparison-section" ref={comparisonRef} aria-label="Merkez karşılaştırması">
+      <header><h2>Merkez karşılaştırması</h2><button className="text-link" onClick={()=>setSelected([])}>Seçimi temizle</button></header>
+      <div className="table-scroll" tabIndex={0} aria-label="Yatay kaydırılabilir karşılaştırma tablosu"><table><thead><tr><th scope="col">Özellik</th>{comparison.map(r=><th key={r.id} scope="col">{shortName(r)}</th>)}</tr></thead><tbody>
+        {metrics.map(([label,read])=><tr key={label}><th scope="row">{label}</th>{comparison.map(r=><td key={r.id}>{read(r,entries[r.id]?.data)}</td>)}</tr>)}
+        <tr><th scope="row">Pist dağılımı (referans)</th>{comparison.map(r=><td key={r.id}><Difficulty slopes={r.slopes}/></td>)}</tr>
+        <tr><th scope="row">Kaynak / zaman</th>{comparison.map(r=><td key={r.id}><WeatherSource entry={entries[r.id]}/></td>)}</tr>
+      </tbody></table></div>
+    </section>}
   </div>;
 }

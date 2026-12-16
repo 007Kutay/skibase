@@ -73,3 +73,7 @@ Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Ve
 5. Vercel'de herhangi bir DB bağlantısı yoksa form bunu açıkça bildirir ve gönderimi engeller. Yerel Vercel geliştirme ortamında (`vercel dev`) yapılandırılmış değişkenlerle gerçek API denenebilir.
 
 Upstash bağlantı biçimi: [Upstash Redis REST API](https://upstash.com/docs/redis/features/restapi).
+
+### Tasarım yönü (2026-12-16)
+
+SkiBase'in arayüzü veri odaklı dağ bülteni biçiminde yeniden düzenlendi. Fotoğraf kaynağı, lisansı ve arşiv tarihi belirtilir; pist referans bilgileri güncel işletmeci durumu olarak sunulmaz. Araştırma kaynakları, fotoğraf lisans listesi ve sürdürülebilir tasarım kontrol listesi: [AI slop tasarım rehberi](planlama/AI_SLOP_TASARIM_REHBERI.md).
