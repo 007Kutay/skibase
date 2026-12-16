@@ -63,6 +63,38 @@ const wmoWeatherCodes = {
   99: 'Şiddetli Fırtına'
 };
 
+// Eksik ölçümler, gerçek sıfır değerinden ayrı tutulur.
+export function readNumber(value) {
+  if (value == null || (typeof value === 'string' && value.trim() === '') || !['string', 'number'].includes(typeof value)) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n !== -9999 ? n : null;
+}
+
+function nonnegative(value) {
+  const n = readNumber(value);
+  return n != null && n >= 0 ? n : null;
+}
+
+function formatMeasurement(value) {
+  return value == null ? null : value.toFixed(1);
+}
+
+function modelTimestamp(time, offset) {
+  if (typeof time !== 'string') return null;
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(time)) return time;
+  if (typeof offset !== 'number' || !Number.isFinite(offset)) return time;
+  const parsed = Date.parse(time + 'Z');
+  return Number.isFinite(parsed) ? new Date(parsed - offset * 1000).toISOString() : time;
+}
+
+function forecastTemp(value) {
+  const n = readNumber(value);
+  return n == null ? '—' : Math.round(n);
+}
+
+const request = (url, options = {}) =>
+  fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
+
 const trDays = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 
 function getTrDayName(dateString) {
@@ -82,7 +114,7 @@ async function fetchMgmForecast(istNo) {
   if (!istNo) return null;
   try {
     const url = `/api-mgm/web/tahminler/gunluk?istno=${istNo}`;
-    const response = await fetch(url, {
+    const response = await request(url, {
       headers: { 'Accept': 'application/json' }
     });
     if (!response.ok) return null;
@@ -104,10 +136,10 @@ async function fetchMgmForecast(istNo) {
         forecast.push({
           dayName: getTrDayName(tarih),
           date: tarih,
-          minTemp: enDusuk !== undefined && enDusuk !== -9999 ? Math.round(enDusuk) : '-',
-          maxTemp: enYuksek !== undefined && enYuksek !== -9999 ? Math.round(enYuksek) : '-',
+          minTemp: forecastTemp(enDusuk),
+          maxTemp: forecastTemp(enYuksek),
           hadiseCode: hadiseTrimmed,
-          description: mgmHadiseCodes[hadiseTrimmed] || hadiseTrimmed || 'Açık'
+          description: mgmHadiseCodes[hadiseTrimmed] || hadiseTrimmed || 'Bilinmiyor'
         });
       }
     }
@@ -126,44 +158,48 @@ async function fetchOpenMeteoFallback(lat, lon, elevation) {
   const elevationParam = elevation ? `&elevation=${elevation}` : '';
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}${elevationParam}&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
   
-  const res = await fetch(url);
+  const res = await request(url);
   if (!res.ok) throw new Error(`Open-Meteo fallback hatası: ${res.status}`);
   
   const data = await res.json();
   const current = data.current;
   const daily = data.daily;
   
-  const windSpeed = Number(current.wind_speed_10m).toFixed(1);
+  if (!current || (readNumber(current.temperature_2m) == null && readNumber(current.wind_speed_10m) == null)) throw new Error('Open-Meteo anlık veri eksik');
+  const windSpeed = nonnegative(current.wind_speed_10m);
 
   // Parse Open-Meteo 7 daily forecast
   const fallbackForecast = [];
   if (daily && daily.time) {
     for (let i = 1; i < Math.min(daily.time.length, 6); i++) {
       const dateStr = daily.time[i];
-      const wCode = daily.weather_code[i];
+      const wCode = daily.weather_code?.[i];
       fallbackForecast.push({
         dayName: getTrDayName(dateStr),
         date: dateStr,
-        minTemp: Math.round(daily.temperature_2m_min[i]),
-        maxTemp: Math.round(daily.temperature_2m_max[i]),
-        hadiseCode: String(wCode),
-        description: wmoWeatherCodes[wCode] || 'Açık'
+        minTemp: forecastTemp(daily.temperature_2m_min?.[i]),
+        maxTemp: forecastTemp(daily.temperature_2m_max?.[i]),
+        hadiseCode: wCode == null ? '' : String(wCode),
+        description: wmoWeatherCodes[wCode] || 'Bilinmiyor'
       });
     }
   }
 
   return {
-    temperature: Number(current.temperature_2m).toFixed(1),
-    windSpeed: windSpeed,
+    temperature: formatMeasurement(readNumber(current.temperature_2m)),
+    windSpeed: formatMeasurement(windSpeed),
     weatherDescription: wmoWeatherCodes[current.weather_code] || 'Bilinmeyen Hava Durumu',
-    snowDepth: 0,
-    snowDepthText: '0 cm (Sezon Dışı)',
+    snowDepth: null,
+    snowDepthText: 'Veri yok',
     humidity: null,
-    dataSource: 'Open-Meteo (Yedek)',
+    dataSource: 'Open-Meteo (Model)',
+    forecastSource: 'Open-Meteo',
+    snowSource: null,
+    weatherCode: current.weather_code,
     forecast: fallbackForecast,
-    liftWarning: current.wind_speed_10m > 40,
-    warningMessage: current.wind_speed_10m > 40 ? 'Rüzgar yüksek, liftler kapanabilir' : null,
-    lastUpdated: current.time
+    liftWarning: windSpeed != null && windSpeed > 40,
+    warningMessage: windSpeed != null && windSpeed > 40 ? 'Rüzgar yüksek, liftler kapanabilir' : null,
+    lastUpdated: modelTimestamp(current.time, data.utc_offset_seconds)
   };
 }
 
@@ -183,7 +219,7 @@ export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
       const sondurumUrl = `/api-mgm/web/sondurumlar?istno=${mgmIstNo}`;
       
       const [sondurumRes, mgmForecast] = await Promise.all([
-        fetch(sondurumUrl, { headers: { 'Accept': 'application/json' } }),
+        request(sondurumUrl, { headers: { 'Accept': 'application/json' } }),
         fetchMgmForecast(mgmIstNo)
       ]);
 
@@ -192,39 +228,27 @@ export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
         
         if (Array.isArray(data) && data.length > 0) {
           const station = data[0];
+          if (!station || (readNumber(station.sicaklik) == null && nonnegative(station.ruzgarHiz) == null && nonnegative(station.karYukseklik) == null)) throw new Error('MGM anlık veri eksik');
           
-          const temperature = (station.sicaklik !== undefined && station.sicaklik !== null && station.sicaklik !== -9999)
-            ? Number(station.sicaklik).toFixed(1)
-            : '0';
+          const temperature = formatMeasurement(readNumber(station.sicaklik));
+          const windSpeedNum = nonnegative(station.ruzgarHiz);
+          const rawWind = formatMeasurement(windSpeedNum);
+          const hadiseKodu = String(station.hadiseKodu || '').trim().toUpperCase();
+          const weatherDescription = mgmHadiseCodes[hadiseKodu] || (hadiseKodu ? `Hadise: ${hadiseKodu}` : 'Bilinmiyor');
 
-          const rawWind = (station.ruzgarHiz !== undefined && station.ruzgarHiz !== null && station.ruzgarHiz !== -9999)
-            ? Number(station.ruzgarHiz).toFixed(1)
-            : '0.0';
-          
-          const windSpeedNum = parseFloat(rawWind);
-          const hadiseKodu = station.hadiseKodu ? station.hadiseKodu.trim().toUpperCase() : '';
-          const weatherDescription = mgmHadiseCodes[hadiseKodu] || (hadiseKodu ? `Hadise: ${hadiseKodu}` : 'Açık');
-
-          const rawKar = station.karYukseklik;
-          let snowDepth = 0;
-          let snowDepthText = '0 cm';
-
-          if (rawKar !== undefined && rawKar !== null && rawKar !== -9999 && rawKar >= 0) {
-            snowDepth = rawKar;
-            snowDepthText = `${rawKar} cm`;
-          } else {
-            snowDepthText = '0 cm (Sezon Dışı)';
-          }
-
-          const liftWarning = windSpeedNum > 40;
+          const snowDepth = nonnegative(station.karYukseklik);
+          const snowDepthText = snowDepth == null ? 'Veri yok' : `${snowDepth} cm`;
+          const liftWarning = windSpeedNum != null && windSpeedNum > 40;
           const warningMessage = liftWarning ? 'Rüzgar yüksek, liftler kapanabilir' : null;
 
           // Eğer MGM 5 günlük tahmin başarılı değilse, sadece tahmin için Open-Meteo'yu çağır
           let finalForecast = mgmForecast;
+          let forecastSource = mgmForecast ? 'MGM' : null;
           if (!finalForecast || finalForecast.length === 0) {
             try {
               const fallback = await fetchOpenMeteoFallback(lat, lon, elevation);
               finalForecast = fallback.forecast;
+              forecastSource = 'Open-Meteo';
             } catch {
               finalForecast = [];
             }
@@ -238,12 +262,15 @@ export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
               weatherDescription: weatherDescription,
               snowDepth: snowDepth,
               snowDepthText: snowDepthText,
-              humidity: (station.nem !== undefined && station.nem !== -9999) ? station.nem : null,
-              dataSource: 'MGM Canlı İstasyon',
+              humidity: nonnegative(station.nem),
+              dataSource: 'MGM İstasyon',
+              weatherCode: hadiseKodu,
+              snowSource: snowDepth == null ? null : 'MGM',
+              forecastSource,
               forecast: finalForecast || [],
               liftWarning: liftWarning,
               warningMessage: warningMessage,
-              lastUpdated: station.veriZamani || new Date().toISOString()
+              lastUpdated: station.veriZamani || null
             },
             error: null
           };

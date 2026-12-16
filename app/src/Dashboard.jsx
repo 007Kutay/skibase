@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { getWeatherData } from './weatherService';
+import React, { lazy, Suspense, useState } from 'react';
+import useResortWeather from './useResortWeather.js';
+import Explore, { ACTION, PisteSources, WeatherSource } from './Explore.jsx';
+import SkiMatch from './SkiMatch.jsx';
+import { suggestEquipment } from './resortModel.js';
 import resortsData from './resorts.json';
-import ResortMap from './ResortMap';
+const ResortMap = lazy(() => import('./ResortMap.jsx'));
 
 const SNOW_CODES     = new Set(['K','HKY','YKY','KKY','71','73','75','77','85','86']);
 const STORM_CODES    = new Set(['GSY','KGY','DY','MSY','KSY','95','96','99']);
@@ -18,7 +21,8 @@ const ELEVATION_LABELS = {
 };
 
 function WeatherMiniIcon({ code, className = 'w-4 h-4' }) {
-  const c = String(code || '').trim().toUpperCase();
+  const c = String(code ?? '').trim().toUpperCase();
+  if (!c) return <span className={className} aria-label="Hava durumu bilinmiyor">—</span>;
   if (SNOW_CODES.has(c)) return (
     <svg className={`${className} text-cyan-200`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93" />
@@ -76,16 +80,12 @@ function RecommendationIcon({ category }) {
 }
 
 const NAV_ITEMS = [
-  { id: 'panel',    label: 'Panel',       filled: true,
-    icon: <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /> },
-  { id: 'pistler',  label: 'Pistler',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /> },
-  { id: 'danisman', label: 'Danışman AI', dot: true,
+  { id: 'explore', label: 'Explore',
+    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M3 20l6-12 4 7 3-5 5 10zM15 4h.01" /> },
+  { id: 'match', label: 'SkiMatch',
     icon: <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /> },
-  { id: 'kiralama', label: 'Kiralama',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /> },
-  { id: 'profil',   label: 'Profil',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /> },
+  { id: 'staff', label: 'Staff Dashboard',
+    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v13H4zM9 7V4h6v3M4 13h16" /> },
 ];
 
 // Glass card base
@@ -95,55 +95,40 @@ const METRIC_BOX = 'bg-black/25 backdrop-blur-md border border-white/15 rounded-
 
 export default function Dashboard() {
   const [selectedResort, setSelectedResort] = useState(resortsData[0]);
-  const [weatherData, setWeatherData]       = useState(null);
-  const [isLoading, setIsLoading]           = useState(true);
-  const [error, setError]                   = useState(null);
-  const [activeTab, setActiveTab]           = useState('panel');
-
-  useEffect(() => {
-    let isMounted = true;
-    const fetchWeather = async () => {
-      setIsLoading(true);
-      setError(null);
-      const { lat, lon, elevation, mgm_ist_no } = selectedResort;
-      const result = await getWeatherData(lat, lon, elevation, mgm_ist_no);
-      if (isMounted) {
-        if (result.success) setWeatherData(result.data);
-        else setError(result.error);
-        setIsLoading(false);
-      }
-    };
-    fetchWeather();
-    const id = setInterval(fetchWeather, 10 * 60 * 1000);
-    return () => { isMounted = false; clearInterval(id); };
-  }, [selectedResort]);
+  const [activeTab, setActiveTab] = useState('explore');
+  const { entries, refresh, loading } = useResortWeather(resortsData);
+  const entry = entries[selectedResort.id];
+  const weatherData = entry?.data;
+  const isLoading = !weatherData && (!entry || entry.loading);
+  const error = entry?.error;
+  const detailView = activeTab === 'detail';
+  const selectedTab = detailView ? 'explore' : activeTab;
+  const openResort = resort => {
+    setSelectedResort(resort);
+    setActiveTab('detail');
+  };
+  const pageTitle = detailView ? selectedResort.name : NAV_ITEMS.find(item => item.id === activeTab)?.label;
 
   const slopeGuide = selectedResort.slope_guide;
   const shortName  = selectedResort.name.replace(' Kayak Merkezi', '');
 
-  const lastUpdatedTime = (() => {
-    if (!weatherData?.lastUpdated) return null;
-    try {
-      const d = new Date(weatherData.lastUpdated);
-      return isNaN(d.getTime()) ? null : d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    } catch { return null; }
-  })();
-
   const windLabel = (spd) => {
+    if (spd == null) return { text: 'Veri yok', cls: 'text-white/70 bg-white/10' };
     if (spd > 50) return { text: 'Kuvvetli', cls: 'text-rose-300 bg-rose-500/20' };
     if (spd > 25) return { text: 'Orta',     cls: 'text-amber-300 bg-amber-500/20' };
     return               { text: 'Hafif',    cls: 'text-emerald-300 bg-emerald-500/20' };
   };
 
   function SidebarItem({ item }) {
-    const isActive = activeTab === item.id;
+    const isActive = selectedTab === item.id;
     return (
       <button
         onClick={() => setActiveTab(item.id)}
+        aria-current={isActive ? 'page' : undefined}
         className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none ${
           isActive
             ? 'bg-white/15 text-white font-bold border border-white/20'
-            : 'text-white/55 hover:bg-white/10 hover:text-white/90'
+            : 'text-white/70 hover:bg-white/10 hover:text-white/90'
         }`}
       >
         <div className="relative shrink-0">
@@ -166,7 +151,7 @@ export default function Dashboard() {
       {/* ── BLURRED RESORT BACKGROUND (az blur, foto net) ── */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
         <div
-          className="absolute inset-0 bg-cover bg-center transition-all duration-700"
+          className="absolute inset-0 bg-slate-900 bg-cover bg-center transition-all duration-700 motion-reduce:transition-none"
           style={{
             backgroundImage: `url(${selectedResort.bg_image})`,
             filter: 'blur(3px)',
@@ -174,7 +159,7 @@ export default function Dashboard() {
           }}
         />
         {/* Hafif koyu overlay — glass kartlar için */}
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-slate-950/60" />
       </div>
 
       {/* ══════════════════════════════════════════
@@ -194,11 +179,11 @@ export default function Dashboard() {
             <div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-lg font-extrabold tracking-tight text-white drop-shadow">SKIBASE</span>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-sky-500 to-cyan-400 text-white shadow-sm">PRO</span>
+                
               </div>
               <div className="flex items-center gap-1 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">AKILLI DANIŞMANLIK</span>
+                <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">KAYAK MERKEZLERİ</span>
               </div>
             </div>
           </div>
@@ -206,7 +191,6 @@ export default function Dashboard() {
 
         {/* Nav items */}
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto no-scrollbar">
-          <div className="text-[10px] font-bold text-white/30 uppercase tracking-widest px-3 py-2">Navigasyon</div>
           {NAV_ITEMS.map(item => <SidebarItem key={item.id} item={item} />)}
         </nav>
 
@@ -218,8 +202,8 @@ export default function Dashboard() {
             <div className="text-xs text-white/50 mt-0.5">
               {weatherData ? (
                 <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                  {weatherData.temperature}°C · {weatherData.dataSource}
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                  {weatherData.temperature == null ? '—' : `${weatherData.temperature}°C`} · {weatherData.dataSource}{error ? ' · Eski veri' : ''}
                 </span>
               ) : (
                 <span>Veri yükleniyor…</span>
@@ -250,52 +234,26 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-xl font-extrabold tracking-tight text-white drop-shadow">SKIBASE</span>
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-sky-500 to-cyan-400 text-white">PRO</span>
+                    
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5 pl-9">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">AKILLI DANIŞMANLIK & VERİ</span>
+                  <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">KAYAK MERKEZLERİ & EKİPMAN</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button className="w-8 h-8 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-white/20 transition-colors" aria-label="Arama">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </button>
-                <button className="relative w-8 h-8 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-white/20 transition-colors" aria-label="Bildirimler">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                  </svg>
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-1 ring-black/30"></span>
-                </button>
-              </div>
+              <button className={ACTION} onClick={refresh} disabled={loading} aria-label="Hava durumunu yenile">{loading ? '…' : 'Yenile'}</button>
             </header>
 
             {/* Desktop page title + action buttons */}
             <div className="hidden lg:flex justify-between items-center mb-3">
-              <div>
-                <div className="text-[11px] font-bold text-white/40 uppercase tracking-widest">Kayak Paneli</div>
-                <div className="text-2xl font-extrabold text-white tracking-tight drop-shadow">{selectedResort.name}</div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <button className="w-9 h-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-white/20 transition-colors" aria-label="Arama">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </button>
-                <button className="relative w-9 h-9 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-white/20 transition-colors" aria-label="Bildirimler">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                  </svg>
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-1 ring-black/30"></span>
-                </button>
-              </div>
+              <div className="text-xl font-bold text-white tracking-tight">{pageTitle}</div>
+              <button className={ACTION} onClick={refresh} disabled={loading}>{loading ? 'Yenileniyor…' : 'Verileri yenile'}</button>
             </div>
 
             {/* Resort selector chips */}
-            <nav className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Kayak Merkezleri">
+            {detailView && <button className="text-sm text-sky-200 mb-2" onClick={() => setActiveTab('explore')}>← Merkezlere dön</button>}
+            {detailView && <nav className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Kayak Merkezleri">
               {resortsData.map((resort) => {
                 const isActive = selectedResort.id === resort.id;
                 const name = resort.name.replace(' Kayak Merkezi', '');
@@ -317,13 +275,21 @@ export default function Dashboard() {
                   </button>
                 );
               })}
-            </nav>
+            </nav>}
           </div>
         </div>
 
         {/* ── SCROLLABLE CARDS ── */}
-        <main className="flex-1 overflow-y-auto no-scrollbar px-4 lg:px-6 pt-4 pb-28 lg:pb-6">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        <main className="flex-1 overflow-y-auto px-4 lg:px-6 pt-4 pb-28 lg:pb-6">
+          <div hidden={activeTab !== 'explore'}><Explore resorts={resortsData} entries={entries} onSelect={openResort} onMatch={() => setActiveTab('match')}/></div>
+          <div hidden={activeTab !== 'match'}><SkiMatch resorts={resortsData} entries={entries} onSelect={openResort}/></div>
+          {activeTab === 'staff' && <section className={`${GLASS} p-5 max-w-3xl mx-auto space-y-3`}>
+            <h1 className="text-xl font-bold">Staff Dashboard</h1>
+            <p className="text-sm text-white/80">Mağaza yönetimi sonraki aşamada devreye alınacak. Personel girişi, ürün, stok ve fiyat yönetimi henüz aktif değil.</p>
+            <button className={ACTION} onClick={() => setActiveTab('match')}>Ekipman danışmanlığını aç</button>
+          </section>}
+          {detailView && <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+
 
             {/* ── CARD 1: CANLI KOŞULLAR ── */}
             <section className={`${GLASS} p-4 lg:p-5 relative overflow-hidden`}>
@@ -333,14 +299,14 @@ export default function Dashboard() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                   </span>
-                  <span className="text-[11px] font-extrabold tracking-wider text-white/80 uppercase drop-shadow-sm">CANLI DAĞ KOŞULLARI</span>
+                  <span className="text-[11px] font-extrabold tracking-wider text-white/80 uppercase drop-shadow-sm">DAĞ KOŞULLARI</span>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-400/40 px-2.5 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>
                     {weatherData
-                      ? `${weatherData.dataSource} • ${weatherData.liftWarning ? 'Lift Uyarısı' : 'Liftler Açık'}`
-                      : 'Yükleniyor…'}
+                      ? `${weatherData.dataSource} • ${weatherData.liftWarning ? 'Rüzgâr uyarısı' : 'Lift durumu bilinmiyor'}`
+                      : error ? 'Veri alınamadı' : 'Yükleniyor…'}
                   </span>
                 </span>
               </div>
@@ -353,22 +319,20 @@ export default function Dashboard() {
                     {[...Array(4)].map((_, i) => <div key={i} className="h-14 bg-white/10 rounded-2xl"></div>)}
                   </div>
                 </div>
-              ) : error ? (
+              ) : error && !weatherData ? (
                 <div className="bg-red-900/40 border border-red-500/40 text-red-200 px-4 py-3 rounded-2xl backdrop-blur-md text-sm">{error}</div>
               ) : weatherData ? (
                 <>
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <span className="text-5xl lg:text-6xl font-black text-white tracking-tight drop-shadow-md">{weatherData.temperature}°C</span>
+                      <span className="text-3xl lg:text-4xl font-bold text-white tracking-tight drop-shadow-md">{weatherData.temperature == null ? '—' : `${weatherData.temperature}°C`}</span>
                       <div className="flex items-center gap-1.5 mt-1.5">
                         <span className="text-lg text-white/90 font-medium tracking-tight drop-shadow-sm">{weatherData.weatherDescription}</span>
                       </div>
-                      {lastUpdatedTime && (
-                        <span className="text-[11px] text-white/40 mt-0.5 block">Son ölçüm: {lastUpdatedTime}</span>
-                      )}
+                      <p className="text-xs mt-1"><WeatherSource entry={entry}/></p>
                     </div>
                     <div className="w-13 h-13 w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center backdrop-blur-sm shrink-0">
-                      <WeatherMiniIcon code={weatherData.forecast?.[0]?.hadiseCode || ''} className="w-7 h-7" />
+                      <WeatherMiniIcon code={weatherData.weatherCode ?? ''} className="w-7 h-7" />
                     </div>
                   </div>
 
@@ -377,7 +341,7 @@ export default function Dashboard() {
                     <div className={`${METRIC_BOX} p-3`}>
                       <span className="text-[10px] text-white/50 uppercase tracking-wider font-bold block mb-1">RÜZGAR</span>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-base font-bold text-white">{weatherData.windSpeed}</span>
+                        <span className="text-base font-bold text-white">{weatherData.windSpeed ?? '—'}</span>
                         <span className="text-xs text-white/50">km/sa</span>
                         <span className={`text-[10px] font-bold ml-auto px-1.5 py-0.5 rounded ${windLabel(weatherData.windSpeed).cls}`}>
                           {windLabel(weatherData.windSpeed).text}
@@ -412,30 +376,30 @@ export default function Dashboard() {
                   <div className={`${METRIC_BOX} px-3.5 py-2.5 flex items-center justify-between`}>
                     <div className="flex items-center gap-2">
                       <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                        weatherData.liftWarning ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-400'
+                        weatherData.liftWarning ? 'bg-rose-500/20 text-rose-300' : 'bg-white/10 text-white/70'
                       }`}>
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                       </span>
                       <div>
-                        <span className="text-xs font-bold text-white/90 block">Mekanik Tesis Durumu</span>
+                        <span className="text-xs font-bold text-white/90 block">Rüzgâr / lift bilgisi</span>
                         <span className="text-[10px] text-white/40">{shortName}</span>
                       </div>
                     </div>
                     <span className={`inline-flex items-center text-xs font-extrabold px-2.5 py-1 rounded-full border ${
                       weatherData.liftWarning
                         ? 'text-rose-300 bg-rose-950/60 border-rose-500/40'
-                        : 'text-emerald-400 bg-emerald-950/60 border-emerald-500/40'
+                        : 'text-white/75 bg-white/10 border-white/20'
                     }`}>
-                      {weatherData.liftWarning ? '⚠ LİFT UYARISI' : '● LİFTLER AÇIK'}
+                      {weatherData.liftWarning ? '⚠ LİFT UYARISI' : 'DOĞRULANMADI'}
                     </span>
                   </div>
 
                   {/* 5-day forecast */}
                   <div className="mt-4 pt-4 border-t border-white/15">
                     <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[11px] font-bold text-white/70 uppercase tracking-wider">5 Günlük Tahmin</span>
+                      <span className="text-[11px] font-bold text-white/70 uppercase tracking-wider">5 Günlük Tahmin · {weatherData.forecastSource || 'Kaynak yok'}</span>
                       <span className="text-[9px] text-white/40 font-medium uppercase">Min / Max °C</span>
                     </div>
                     <div className="grid grid-cols-5 gap-1.5 text-center">
@@ -452,7 +416,7 @@ export default function Dashboard() {
                           </div>
                         ))
                       ) : (
-                        <div className="col-span-5 text-center text-xs text-white/40 py-2">Tahmin yükleniyor…</div>
+                        <div className="col-span-5 text-center text-xs text-white/40 py-2">Tahmin verisi bulunamadı.</div>
                       )}
                     </div>
                   </div>
@@ -464,21 +428,22 @@ export default function Dashboard() {
             <section className={`${GLASS} p-4 lg:p-5 relative overflow-hidden`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-900 flex items-center justify-center font-extrabold text-xs shadow-md shrink-0">AI</div>
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-900 flex items-center justify-center font-extrabold text-xs shadow-md shrink-0">i</div>
                   <div>
-                    <span className="text-xs font-bold tracking-wide uppercase text-white block">GÜNÜN DANIŞMAN REÇETESİ</span>
-                    <span className="text-[10px] text-sky-300 font-medium">{shortName} • Koşul Analizi</span>
+                    <span className="text-xs font-bold tracking-wide uppercase text-white block">GENEL EKİPMAN REHBERİ</span>
+                    <span className="text-[10px] text-sky-300 font-medium">{shortName} • Orta seviye kayak örneği</span>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full shrink-0">★ Uzman</span>
+                <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-full shrink-0">Genel</span>
               </div>
 
               <blockquote className="bg-white/10 rounded-2xl p-3.5 lg:p-4 border border-white/15 mb-4 text-xs lg:text-sm leading-relaxed font-medium text-slate-100 backdrop-blur-sm">
-                "{selectedResort.sales_tip}"
+                Ekipman seçimi, kişinin seviyesine, ölçülerine ve doğrulanmış güncel koşullara göre yapılmalıdır. Aşağıdaki öneriler genel hazırlık içindir.
               </blockquote>
 
               <div className="space-y-2">
-                {selectedResort.recommendations?.map((rec, i) => {
+                {suggestEquipment({ level: 'intermediate', sport: 'ski' }).map((item, i) => {
+                  const rec = { category: ['ekipman', 'giysi', 'gozluk'][i], label: item.name, item: item.detail };
                   const palette = [
                     { ring: 'bg-sky-500/20 text-sky-300 border-sky-400/20',      label: 'text-sky-300' },
                     { ring: 'bg-amber-500/20 text-amber-300 border-amber-400/20', label: 'text-amber-300' },
@@ -505,7 +470,7 @@ export default function Dashboard() {
               <div className="flex justify-between items-baseline mb-2">
                 <div>
                   <h2 className="text-xs font-extrabold text-white/80 uppercase tracking-wider drop-shadow-sm">PİST DAĞILIMI & DURUM</h2>
-                  <p className="text-[10px] text-white/40 font-medium">Toplam {selectedResort.slopes.total_km} km pist hattı</p>
+                  <p className="text-[10px] text-white/40 font-medium">{selectedResort.slopes.total_km} km · Doğrulanmamış referans veri</p>
                 </div>
                 <span className="text-xs font-bold text-white bg-white/10 border border-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
                   {selectedResort.slopes.total_km} km
@@ -533,8 +498,10 @@ export default function Dashboard() {
                 </div>
               </div>
 
+              <p className="text-xs text-amber-200 my-3">Pist ve lift işletme durumu doğrulanmadı. Aşağıdaki harita merkez konumunu gösterir; resmî pist haritası değildir.</p>
+              <div className="mb-3"><PisteSources resort={selectedResort}/></div>
               <div className="h-[190px] lg:h-[260px]">
-                <ResortMap lat={selectedResort.lat} lon={selectedResort.lon} name={selectedResort.name} height="100%" />
+                <Suspense fallback={<p className="text-sm text-white/70 p-4">Konum haritası yükleniyor…</p>}><ResortMap lat={selectedResort.lat} lon={selectedResort.lon} name={selectedResort.name} height="100%" /></Suspense>
               </div>
 
               {slopeGuide && (
@@ -572,7 +539,7 @@ export default function Dashboard() {
                     <svg className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
-                    <span className="truncate">{slopeGuide.popular_runs}</span>
+                    <span className="break-words">{slopeGuide.popular_runs}</span>
                   </div>
                 </div>
               )}
@@ -616,11 +583,11 @@ export default function Dashboard() {
               </div>
 
               <div className="text-[11px] text-white/40 font-semibold uppercase tracking-widest pt-4 border-t border-white/15 mt-4">
-                {selectedResort.name} için Optimize Edildi
+                Fiyat ve stoklar tesis tarafından doğrulanmadı.
               </div>
             </section>
 
-          </div>
+          </div>}
         </main>
       </div>
 
@@ -635,8 +602,9 @@ export default function Dashboard() {
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
+            aria-current={selectedTab === item.id ? 'page' : undefined}
             className={`flex flex-col items-center transition-transform active:scale-95 focus:outline-none ${
-              activeTab === item.id ? 'text-sky-400' : 'text-white/40 hover:text-white/70'
+              selectedTab === item.id ? 'text-sky-400' : 'text-white/65 hover:text-white/90'
             }`}
           >
             <div className="relative">
@@ -647,7 +615,7 @@ export default function Dashboard() {
               )}
               {item.dot && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400"></span>}
             </div>
-            <span className={`text-[10px] ${activeTab === item.id ? 'font-bold' : 'font-semibold'}`}>{item.label}</span>
+            <span className={`text-[10px] ${selectedTab === item.id ? 'font-bold' : 'font-semibold'}`}>{item.label}</span>
           </button>
         ))}
       </nav>
