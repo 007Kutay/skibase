@@ -1,0 +1,52 @@
+/* Ekipman rehberi: ortak tema token'larını kullanır, yeni renk tanımlamaz. */
+.equipment-guide .equipment-visual-notice {
+  background: var(--white, #fff);
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+.equipment-guide .catalog-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.equipment-guide .equipment-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--selection);
+  font-size: 20px;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+.equipment-guide .equipment-group-content { min-width: 0; }
+.equipment-guide .equipment-model {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-top: 10px;
+  min-width: 0;
+}
+.equipment-guide .equipment-model h4 {
+  margin: 3px 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.equipment-guide .catalog-category h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.equipment-guide .equipment-model-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.4;
+}
+.equipment-guide .equipment-light-note { margin-bottom: 0; padding-top: 4px; }

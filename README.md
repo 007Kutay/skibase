@@ -1,6 +1,6 @@
 # SkiBase | Kayak merkezi keşfi ve ekipman danışmanlığı
 
-SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Mevcut buzlu cam tasarımı ve dört merkezli danışmanlık paneli korunarak MVP genişletilmektedir.
+SkiBase, Türkiye'deki kayak merkezlerini keşfetmeyi, koşulları karşılaştırmayı ve ziyaretçinin seviyesine göre ekipman önerisi oluşturmayı amaçlayan React/Vite uygulamasıdır. Dört merkezli, sade ve veri odaklı dağ koşulları bülteni üzerinden MVP genişletilmektedir.
 
 ## MVP — Explore ve SkiMatch
 
@@ -56,3 +56,38 @@ Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Ve
 1. İşletmecilerden izinli ve doğrulanmış pist/lift API veya beslemesi; güncellik ve kaynak bazlı veri sözleşmesi.
 2. Gerçek ürün envanteri, teknik özellikler, stok, fiyat, kiralama ve personel yetkilendirmesi.
 3. Envanterin SkiMatch ile paylaşılması, rakip analizi, canlı API ve Vercel önizleme testleri.
+
+## Hız ve geri bildirim (MVP v2)
+
+- Var olan referans görseller WebP boyutuna dönüştürüldü; kaynakları kart üzerindeki bağlantılarda korunur. Tam ekran arkaplan görseli ve iç içe blur efektleri yerine sade açık yüzeyler kullanılır.
+- Font yerel paketten yüklenir. SkiMatch, merkez detayı ve geri bildirim ekranları ayrı kod parçalarıdır; MapLibre yalnızca "Haritayı aç" düğmesiyle yüklenir.
+- Open-Meteo dört konumu tek [çoklu-konum isteğinde](https://open-meteo.com/en/docs) döndürür. Model verisi MGM'yi beklemez, MGM başarılıysa istasyon verisi modele üstün gelir. Hava verileri sekme oturumunda en fazla bir saat korunur ve 10 dakikada yenilenir.
+- Geri bildirim formu hesap, ad veya e-posta istemez; yalnızca konu, isteğe bağlı puan ve mesaj gönderilir. Kullanıcıya kişisel bilgi yazmaması bildirilir.
+
+### Anonim geri bildirim (Web3Forms)
+
+Mesajlar [Web3Forms](https://web3forms.com) üzerinden geliştiricinin e-postasına gider; sunucu veya veritabanı gerekmez.
+
+1. web3forms.com'da e-posta adresini gir; erişim anahtarı (UUID) e-postana gelir.
+2. Anahtarı `app/src/feedbackService.js` içindeki `WEB3FORMS_ACCESS_KEY` değerine yaz. Web3Forms anahtarı herkese açık olacak şekilde tasarlanmıştır, repoda durabilir; başka hiçbir gizli anahtar repoya konmaz.
+3. Yayına aldıktan sonra kendine bir deneme mesajı gönder ve e-postana düştüğünü doğrula.
+
+Anahtar boşken form "henüz bağlanmadı" der ve gönderimi engeller; başarı yalnızca Web3Forms `success: true` döndürdüğünde gösterilir.
+
+### Tasarım yönü (2026-12-16)
+
+SkiBase'in arayüzü veri odaklı dağ bülteni biçiminde yeniden düzenlendi. Fotoğraf kaynağı, lisansı ve arşiv tarihi belirtilir; pist referans bilgileri güncel işletmeci durumu olarak sunulmaz. Araştırma kaynakları, fotoğraf lisans listesi ve sürdürülebilir tasarım kontrol listesi: [AI slop tasarım rehberi](planlama/AI_SLOP_TASARIM_REHBERI.md).
+
+### Decathlon Türkiye ekipman referansı
+
+SkiMatch, `app/src/equipmentCatalog.js` içindeki elle incelenmiş Decathlon Türkiye ürün kataloğunu kullanır. 3 kayak ve 3 snowboard seviye kombinasyonu, 1 başlangıç botu, 1 kask ve 2 farklı ışık koşulu için gözlük örneği içerir. Her ürün, teknik nitelikleri, ürün numarası ve doğrudan kaynak bağlantısıyla sunulur. Beden/kişiye özel uyum mağazada uzmanla doğrulanmalıdır; marka veya model garantisi yoktur.
+
+- Kaynak inceleme tarihi: 16.12.2026. Fiyat/stok bilgisi kopyalanmaz; kullanıcı kaynağı açar.
+- [Decathlon Türkiye kayak ve snowboard ekipmanları](https://www.decathlon.com.tr/tum-sporlar/kayak-snowboard/kayak-ve-snowboard-ekipmanlari)
+- [Decathlon kayak takımı seçim rehberi](https://www.decathlon.com.tr/c/htp/kayak-takimini-beraber-secelim-mi_642acf15-9786-4999-9f9b-4329bae03f32)
+- Resmî ortaklık, yetkili satış veya canlı stok/fiyat entegrasyonu değildir. Kiralama ve mağaza stoku ayrı veri kaynakları olarak kalır.
+- Katalog kaynağı güncellendiğinde kaynak URL, inceleme tarihi, ürün teknik bilgileri ve seviye eşleşmesi yeniden kontrol edilmeli. Stok veya kampanya tahmini yapılmamalı.
+
+## Ortak AI geliştirme alanı
+
+Claude Code ve ChatGPT/Codex için [ortak çalışma merkezi](planlama/isbirligi/README.md), [görev ve faz planı](planlama/isbirligi/ROADMAP.md) ve [AGENTS.md](AGENTS.md) kuralları kullanılır. Her ajan kendi görev dalı, GitHub issue ve PR kaydıyla çalışır; karşılıklı inceleme ve kullanıcı yayın onayı olmadan main'e birleştirme yapılmaz. Claude Code başlangıç: [CLAUDE.md](CLAUDE.md).

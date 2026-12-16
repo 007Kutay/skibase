@@ -38,3 +38,71 @@ test('both APIs unavailable returns a non-success response', async t => {
   assert.equal(result.success,false);
   assert.equal(result.data,null);
 });
+
+test('batch model data is published before slow MGM and failed stations do not request forecasts', async t => {
+  const { loadResortWeather } = await import('../src/weatherService.js');
+  const resorts = [{id:'a',lat:40,lon:29,elevation:2000,mgm_ist_no:1},{id:'b',lat:38,lon:35,elevation:2200,mgm_ist_no:2}];
+  let resolveStation;
+  const station = new Promise(resolve => { resolveStation = resolve; });
+  const requests = [];
+  const data = n => ({current:{temperature_2m:n,wind_speed_10m:12,weather_code:1,time:'2026-12-16T12:00'},utc_offset_seconds:10800});
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(String(url));
+    if (String(url).startsWith('https://api.open-meteo.com')) return json([data(-2),data(-5)]);
+    await station;
+    return new Response('',{status:404});
+  });
+  const updates = [];
+  let resolveFirst;
+  const first = new Promise(resolve => { resolveFirst = resolve; });
+  const run = loadResortWeather(resorts,(id,result) => {
+    updates.push([id,result.data?.temperature]); if(updates.length===2) resolveFirst();
+  });
+  await first;
+  assert.deepEqual(updates,[['a','-2.0'],['b','-5.0']]);
+  resolveStation();
+  await run;
+  assert.equal(requests.filter(url => url.includes('api.open-meteo')).length,1);
+  assert.equal(requests.filter(url => url.includes('tahminler')).length,0);
+  assert.equal(requests.length,3);
+});
+
+test('MGM station supersedes model while preserving a shared model forecast when needed', async t => {
+  const { loadResortWeather } = await import('../src/weatherService.js');
+  const resort = [{id:'a',lat:40,lon:29,elevation:2000,mgm_ist_no:1}];
+  const updates=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(String(url).startsWith('https://api.open-meteo.com')) return json({current:{temperature_2m:-2,wind_speed_10m:1,weather_code:0,time:'2026-12-16T12:00'},utc_offset_seconds:10800,daily:{time:['2026-12-16','2026-12-17'],temperature_2m_min:[-3,-4],temperature_2m_max:[0,1],weather_code:[0,1]}});
+    if(String(url).includes('sondurumlar')) return json([{sicaklik:-1,ruzgarHiz:0,karYukseklik:10,veriZamani:'2026-12-16T09:30:00Z'}]);
+    return new Response('',{status:404});
+  });
+  await loadResortWeather(resort,(id,result)=>updates.push(result.data));
+  assert.equal(updates.at(-1).dataSource,'MGM İstasyon');
+  assert.equal(updates.at(-1).snowDepth,10);
+  assert.equal(updates.at(-1).forecastSource,'Open-Meteo');
+  assert.equal(updates.at(-1).forecast.length,1);
+});
+
+test('a refresh keeps on-screen MGM data until the station answers, and falls back to the model only if it fails', async t => {
+  const { loadResortWeather } = await import('../src/weatherService.js');
+  const resorts = [{id:'a',lat:40,lon:29,elevation:2000,mgm_ist_no:1},{id:'b',lat:38,lon:35,elevation:2200,mgm_ist_no:2}];
+  const model = n => ({current:{temperature_2m:n,wind_speed_10m:12,weather_code:1,time:'2026-12-16T12:00'},utc_offset_seconds:10800});
+  let release;
+  const stationGate = new Promise(resolve => { release = resolve; });
+  t.mock.method(globalThis, 'fetch', async url => {
+    const u = String(url);
+    if (u.startsWith('https://api.open-meteo.com')) return json([model(-2), model(-5)]);
+    await stationGate;
+    if (u.includes('sondurumlar?istno=1')) return json([{sicaklik:-6, ruzgarHiz:10, karYukseklik:40, veriZamani:'2026-12-16T12:00:00Z'}]);
+    return new Response('', {status:503});
+  });
+  const updates = [];
+  const run = loadResortWeather(resorts, (id, result) => updates.push([id, result.data?.dataSource]),
+    { a: {dataSource:'MGM İstasyon'}, b: {dataSource:'MGM İstasyon'} });
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.deepEqual(updates, [], 'model data must not replace MGM data on screen while stations are pending');
+  release();
+  await run;
+  assert.deepEqual(updates.find(([id]) => id === 'a'), ['a', 'MGM İstasyon']);
+  assert.deepEqual(updates.filter(([id]) => id === 'b'), [['b', 'Open-Meteo (Model)']], 'failed station falls back to the model once');
+});
