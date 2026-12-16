@@ -62,17 +62,17 @@ Root Directory: `app/`. Geliştirmede Vite `/api-mgm` proxy, üretimde mevcut Ve
 - Var olan referans görseller WebP boyutuna dönüştürüldü; kaynakları kart üzerindeki bağlantılarda korunur. Tam ekran arkaplan görseli ve iç içe blur efektleri yerine sade açık yüzeyler kullanılır.
 - Font yerel paketten yüklenir. SkiMatch, merkez detayı ve geri bildirim ekranları ayrı kod parçalarıdır; MapLibre yalnızca "Haritayı aç" düğmesiyle yüklenir.
 - Open-Meteo dört konumu tek [çoklu-konum isteğinde](https://open-meteo.com/en/docs) döndürür. Model verisi MGM'yi beklemez, MGM başarılıysa istasyon verisi modele üstün gelir. Hava verileri sekme oturumunda en fazla bir saat korunur ve 10 dakikada yenilenir.
-- Geri bildirim formu hesap, ad veya e-posta istemez; yalnızca konu, isteğe bağlı puan, mesaj ve kayıt zamanı/tekrar önleyici rastgele kayıt kimliği saklanır. Altyapı sağlayıcıları teknik erişim günlükleri tutabilir. Kullanıcıya kişisel bilgi yazmaması bildirilir.
+- Geri bildirim formu hesap, ad veya e-posta istemez; yalnızca konu, isteğe bağlı puan ve mesaj gönderilir. Kullanıcıya kişisel bilgi yazmaması bildirilir.
 
-### Anonim geri bildirimin üretimde etkinleştirilmesi
+### Anonim geri bildirim (Web3Forms)
 
-1. Yalnızca yöneticilerin eriştiği özel bir Upstash Redis veritabanı oluşturun veya mevcut bir veritabanını bağlayın.
-2. Vercel projesinin server-side Environment Variables bölümüne `UPSTASH_REDIS_REST_URL` ve `UPSTASH_REDIS_REST_TOKEN` değerlerini ekleyin. **VITE_ ön eki kullanmayın; token'ı repoya yazmayın.**
-3. Yeniden dağıtın. `GET /api/feedback` yapılandırmanın hazır olup olmadığını döndürür; gerçek kaydı onaylamak için formdan test gönderin. `POST /api/feedback` yalnızca veritabanı başarılı kayıt yanıtı verdiğinde başarı gösterir.
-4. Yönetici Upstash Console'da `skibase:feedback:messages` listesinden geri bildirimleri görebilir. Liste son 1000 mesajı saklar. Genel spam koruması dakikada 40 kabul girişimi ve 24 saatlik rastgele istek kimliği tekilleştirmesi kullanır; uygulama IP/cihaz kimliği saklamaz.
-5. Vercel'de herhangi bir DB bağlantısı yoksa form bunu açıkça bildirir ve gönderimi engeller. Yerel Vercel geliştirme ortamında (`vercel dev`) yapılandırılmış değişkenlerle gerçek API denenebilir.
+Mesajlar [Web3Forms](https://web3forms.com) üzerinden geliştiricinin e-postasına gider; sunucu veya veritabanı gerekmez.
 
-Upstash bağlantı biçimi: [Upstash Redis REST API](https://upstash.com/docs/redis/features/restapi).
+1. web3forms.com'da e-posta adresini gir; erişim anahtarı (UUID) e-postana gelir.
+2. Anahtarı `app/src/feedbackService.js` içindeki `WEB3FORMS_ACCESS_KEY` değerine yaz. Web3Forms anahtarı herkese açık olacak şekilde tasarlanmıştır, repoda durabilir; başka hiçbir gizli anahtar repoya konmaz.
+3. Yayına aldıktan sonra kendine bir deneme mesajı gönder ve e-postana düştüğünü doğrula.
+
+Anahtar boşken form "henüz bağlanmadı" der ve gönderimi engeller; başarı yalnızca Web3Forms `success: true` döndürdüğünde gösterilir.
 
 ### Tasarım yönü (2026-12-16)
 
