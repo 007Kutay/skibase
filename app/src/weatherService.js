@@ -162,6 +162,10 @@ async function fetchOpenMeteoFallback(lat, lon, elevation) {
   if (!res.ok) throw new Error(`Open-Meteo fallback hatası: ${res.status}`);
   
   const data = await res.json();
+  return parseOpenMeteo(data);
+}
+
+function parseOpenMeteo(data) {
   const current = data.current;
   const daily = data.daily;
   
@@ -212,16 +216,13 @@ async function fetchOpenMeteoFallback(lat, lon, elevation) {
  * @param {number|string} mgmIstNo - MGM İstasyon Numarası
  * @returns {Promise<Object>} Birleştirilmiş hava durumu ve tahmin verisi
  */
-export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
+async function getMgmData(lat, lon, elevation, mgmIstNo, modelFallback) {
   // 1. Birincil Kaynak: MGM İstasyon ve Tahmin Servisleri
   if (mgmIstNo) {
     try {
       const sondurumUrl = `/api-mgm/web/sondurumlar?istno=${mgmIstNo}`;
       
-      const [sondurumRes, mgmForecast] = await Promise.all([
-        request(sondurumUrl, { headers: { 'Accept': 'application/json' } }),
-        fetchMgmForecast(mgmIstNo)
-      ]);
+      const sondurumRes = await request(sondurumUrl, { headers: { 'Accept': 'application/json' } });
 
       if (sondurumRes.ok) {
         const data = await sondurumRes.json();
@@ -242,13 +243,15 @@ export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
           const warningMessage = liftWarning ? 'Rüzgar yüksek, liftler kapanabilir' : null;
 
           // Eğer MGM 5 günlük tahmin başarılı değilse, sadece tahmin için Open-Meteo'yu çağır
+          const mgmForecast = await fetchMgmForecast(mgmIstNo);
           let finalForecast = mgmForecast;
           let forecastSource = mgmForecast ? 'MGM' : null;
           if (!finalForecast || finalForecast.length === 0) {
             try {
-              const fallback = await fetchOpenMeteoFallback(lat, lon, elevation);
+              const fallback = modelFallback ? await modelFallback() : await fetchOpenMeteoFallback(lat, lon, elevation);
+              if (!fallback) throw new Error('Model tahmini yok');
               finalForecast = fallback.forecast;
-              forecastSource = 'Open-Meteo';
+              forecastSource = fallback.forecast.length ? 'Open-Meteo' : null;
             } catch {
               finalForecast = [];
             }
@@ -277,9 +280,70 @@ export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
         }
       }
     } catch (mgmError) {
-      console.warn('MGM Servis bağlantısı başarısız, Open-Meteo yedek servise geçiliyor:', mgmError);
+      // The model request is independent; a station failure must not delay it.
     }
   }
+
+  return null;
+}
+
+// Multiple locations use the documented comma-separated forecast API.
+// Keep each response associated with its original resort ID.
+export async function getOpenMeteoBatch(resorts) {
+  if (!resorts.length) return {};
+  const params = new URLSearchParams({
+    latitude: resorts.map(r => r.lat).join(','),
+    longitude: resorts.map(r => r.lon).join(','),
+    elevation: resorts.map(r => r.elevation).join(','),
+    current: 'temperature_2m,wind_speed_10m,weather_code',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+    timezone: 'Europe/Istanbul',
+    forecast_days: '6',
+  });
+  const response = await request(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!response.ok) throw new Error(`Open-Meteo toplu istek: ${response.status}`);
+  const raw = await response.json();
+  const list = Array.isArray(raw) ? raw : [raw];
+  if (list.length !== resorts.length) throw new Error('Beklenmeyen merkez yanıtı');
+  return Object.fromEntries(resorts.flatMap((resort, index) => {
+    try { return [[resort.id, parseOpenMeteo(list[index])]]; }
+    catch { return []; }
+  }));
+}
+
+// Publish model data as soon as it arrives; a slow or failed MGM call never
+// blocks the first useful result. Verified station data supersedes the model.
+export async function loadResortWeather(resorts, publish) {
+  const preferred = new Set();
+  const modelPromise = getOpenMeteoBatch(resorts).catch(() => ({}));
+  const modelPublished = modelPromise.then(models => {
+    for (const resort of resorts) {
+      if (models[resort.id] && !preferred.has(resort.id)) {
+        publish(resort.id, { success: true, data: models[resort.id], error: null });
+      }
+    }
+    return models;
+  });
+
+  await Promise.all(resorts.map(async resort => {
+    const mgm = await getMgmData(resort.lat, resort.lon, resort.elevation, resort.mgm_ist_no,
+      async () => (await modelPromise)[resort.id]);
+    if (mgm?.success) {
+      preferred.add(resort.id);
+      publish(resort.id, mgm);
+      return;
+    }
+    const models = await modelPublished;
+    if (!models[resort.id]) {
+      publish(resort.id, { success: false, data: null, error: 'Hava durumu verisi alınamadı.' });
+    }
+  }));
+  await modelPublished;
+}
+
+export async function getWeatherData(lat, lon, elevation, mgmIstNo) {
+  const mgm = await getMgmData(lat, lon, elevation, mgmIstNo);
+  if (mgm) return mgm;
 
   // 2. İkincil / Yedek Kaynak: Open-Meteo
   try {

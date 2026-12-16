@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LEVELS, PRIORITIES, rankResorts, shortName, suggestEquipment } from './resortModel.js';
-import { ACTION, GLASS, WeatherSource } from './Explore.jsx';
+import { ACTION, GLASS, WeatherSource } from './ui.jsx';
 
 const SPORTS = [{ id: 'ski', label: 'Kayak' }, { id: 'snowboard', label: 'Snowboard' }];
 
