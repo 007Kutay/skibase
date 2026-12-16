@@ -26,7 +26,7 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
         <h3>5 günlük tahmin</h3><p className="source-text">{d?.forecastSource||'Tahmin kaynağı yok'} · Min. / maks. °C</p>
         {d?.forecast?.length ? <table className="forecast-table"><tbody>{d.forecast.slice(0,5).map((f,i)=><tr key={i}><th scope="row">{f.dayName}</th><td>{f.description||'—'}</td><td>{f.minTemp??'—'}° / {f.maxTemp??'—'}°</td></tr>)}</tbody></table> : <p className="muted">Tahmin verisi bulunamadı.</p>}
       </section>
-      <figure className="detail-photo"><img src={'/resorts/'+r.id+'.webp'} alt={p.description} width="800" height="500" decoding="async"/><figcaption><strong>Arşiv fotoğrafı · {p.year}</strong><br/><PhotoCredit resort={r}/></figcaption></figure>
+      <figure className="detail-photo"><img src={'/resorts/'+r.id+'.webp'} alt={p.description} width="800" height="500" decoding="async"/><figcaption><strong>Arşiv fotoğrafı.</strong> Bugünkü kar durumunu göstermez.<br/><PhotoCredit resort={r}/></figcaption></figure>
     </div>
     <div className="detail-lower">
       <section className="plain-section detail-trails">

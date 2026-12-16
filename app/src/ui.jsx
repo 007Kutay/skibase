@@ -11,7 +11,8 @@ export function PisteSources({ resort }) {
 }
 export function PhotoCredit({ resort }) {
   const p = resortPhotos[resort.id];
-  return <span>{p.description}, {p.year} · <a href={p.source} target="_blank" rel="noopener noreferrer">{p.author}</a> · <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a> (WebP, küçültüldü)</span>;
+  // Çekim yılı arşiv fotoğrafına aittir; hava verisinin zamanı WeatherSource'ta "Veri:" ile ayrı gösterilir.
+  return <span>{p.description} · Çekim: {p.year} · Fotoğraf: {p.author} · Lisans: <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a> (WebP, küçültüldü) · <a href={p.source} target="_blank" rel="noopener noreferrer">Fotoğrafın kaynak sayfası ↗</a></span>;
 }
 export function Difficulty({ slopes }) {
   return <div className="difficulty">
