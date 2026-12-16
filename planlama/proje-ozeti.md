@@ -3,7 +3,7 @@
 ## Proje Nedir?
 Türkiye'nin önde gelen 4 kayak merkezini gerçek zamanlı hava durumu ve danışmanlık bilgisiyle gösteren web uygulaması.
 
-**Canlı URL:** https://skibase.vercel.app (Vercel üzerinde)
+**Canlı URL:** https://skibase-cyan.vercel.app (Vercel üzerinde)
 **GitHub:** https://github.com/007Kutay/skibase
 
 ---
