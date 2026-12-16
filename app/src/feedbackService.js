@@ -1,7 +1,7 @@
 // Anonim geri bildirim Web3Forms üzerinden proje sahibinin e-postasına gider (NEXA T4).
 // Web3Forms erişim anahtarı herkese açık olacak şekilde tasarlanmıştır ve istemci kodunda durabilir;
 // başka hiçbir gizli anahtar bu dosyaya konmaz. Anahtar web3forms.com'da e-posta girilerek alınır.
-export const WEB3FORMS_ACCESS_KEY = '';
+export const WEB3FORMS_ACCESS_KEY = '59470454-10fe-4af3-a629-a9fa713597a7';
 export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 export const CATEGORIES = ['Performans', 'Tasarım ve kullanım', 'Hatalı veri', 'Yeni özellik', 'Diğer'];
 
