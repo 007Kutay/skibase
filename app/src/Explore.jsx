@@ -15,7 +15,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
   const metrics=[
     ['Sıcaklık', (r,d)=>readMetric(d?.temperature,'°C')],
     ['Kar kalınlığı', (r,d,entry)=>{
-      const snow=snowReading(entry,now);
+      const snow=snowReading(entry,now,{keepWhileLoading:true});
       return snow.value==null?snow.label:readMetric(snow.value,'cm');
     }],
     ['Rüzgâr', (r,d)=>readMetric(d?.windSpeed,'km/sa')],
@@ -39,7 +39,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
         <div className="report-columns" aria-hidden="true"><span>Merkez / arşiv fotoğrafı</span><span>Hava</span><span>Kar</span><span>Rüzgâr</span><span>Karşılaştır</span></div>
         {sortedResorts(resorts,entries,sort,now).map((resort,index)=>{
           const entry=entries[resort.id],d=entry?.data,p=resortPhotos[resort.id];
-          const snow=snowReading(entry,now);
+          const snow=snowReading(entry,now,{keepWhileLoading:true});
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
             <div className="report-main">
               <a className="resort-ident" href={'#merkez/'+resort.id}>

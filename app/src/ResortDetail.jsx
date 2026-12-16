@@ -8,7 +8,7 @@ const ResortMap=lazy(()=>import('./ResortMap.jsx'));
 
 export default function ResortDetail({selectedResort:r, entry, refresh, loading, onBack, onMatch}) {
   const [showMap,setShowMap]=useState(false),d=entry?.data,p=resortPhotos[r.id];
-  const now=Date.now(),snow=snowReading(entry,now);
+  const now=Date.now(),snow=snowReading(entry,now,{keepWhileLoading:true});
   return <div className="detail-page">
     <button className="text-link back-link" onClick={onBack}>← Tüm merkezler</button>
     <header className="page-heading explore-heading"><div><h1>{shortName(r)}</h1><p>{r.city} · Kayak merkezi</p></div><button className={ACTION} onClick={refresh} disabled={loading}>{loading?'Yenileniyor…':'Verileri yenile'}</button></header>

@@ -123,3 +123,8 @@ test('equipment recommendations change with sport and level', () => {
   assert.equal(suggestEquipment({...profile, sport:'snowboard'}).main.id, '8996555');
   assert.notEqual(suggestEquipment(profile).main.id, suggestEquipment({...profile, level:'advanced'}).main.id);
 });
+test('screens keep showing a fresh MGM reading during refresh, ranking does not use it', () => {
+  assert.deepEqual(snowReading({...entry(20), loading:true}, now, {keepWhileLoading:true}), {value:20, label:'MGM · yenileniyor'});
+  assert.equal(observedSnow({...entry(20), loading:true}, now), null);
+  assert.equal(snowReading({...entry(20), loading:true, data:{...entry(20).data, lastUpdated:'2026-12-10T10:00:00Z'}}, now, {keepWhileLoading:true}).value, null);
+});

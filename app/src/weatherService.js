@@ -313,12 +313,17 @@ export async function getOpenMeteoBatch(resorts) {
 
 // Publish model data as soon as it arrives; a slow or failed MGM call never
 // blocks the first useful result. Verified station data supersedes the model.
-export async function loadResortWeather(resorts, publish) {
+// `previous` holds the data currently on screen, keyed by resort id. A resort
+// already showing MGM station data keeps it while this refresh runs; the model
+// is only published for it if the new MGM request fails. Otherwise every
+// periodic refresh would briefly replace a valid snow reading with "Ölçüm yok".
+export async function loadResortWeather(resorts, publish, previous = {}) {
   const preferred = new Set();
+  const held = new Set(resorts.filter(r => previous[r.id]?.dataSource === 'MGM İstasyon').map(r => r.id));
   const modelPromise = getOpenMeteoBatch(resorts).catch(() => ({}));
   const modelPublished = modelPromise.then(models => {
     for (const resort of resorts) {
-      if (models[resort.id] && !preferred.has(resort.id)) {
+      if (models[resort.id] && !preferred.has(resort.id) && !held.has(resort.id)) {
         publish(resort.id, { success: true, data: models[resort.id], error: null });
       }
     }
@@ -334,7 +339,9 @@ export async function loadResortWeather(resorts, publish) {
       return;
     }
     const models = await modelPublished;
-    if (!models[resort.id]) {
+    if (models[resort.id]) {
+      if (held.has(resort.id)) publish(resort.id, { success: true, data: models[resort.id], error: null });
+    } else {
       publish(resort.id, { success: false, data: null, error: 'Hava durumu verisi alınamadı.' });
     }
   }));

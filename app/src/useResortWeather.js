@@ -38,7 +38,8 @@ function getRun(resorts) {
     run.updates[id] = entry;
     for (const listener of run.listeners) listener(id, entry);
   };
-  run.promise = loadResortWeather(resorts, publish).catch(() => {
+  const previous = Object.fromEntries(resorts.map(r => [r.id, cache[r.id]?.data]));
+  run.promise = loadResortWeather(resorts, publish, previous).catch(() => {
     resorts.forEach(r => {
       if (!run.updates[r.id]) publish(r.id, { success: false, error: 'Hava durumu verisi alınamadı.' });
     });

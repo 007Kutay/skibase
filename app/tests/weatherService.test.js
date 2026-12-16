@@ -82,3 +82,27 @@ test('MGM station supersedes model while preserving a shared model forecast when
   assert.equal(updates.at(-1).forecastSource,'Open-Meteo');
   assert.equal(updates.at(-1).forecast.length,1);
 });
+
+test('a refresh keeps on-screen MGM data until the station answers, and falls back to the model only if it fails', async t => {
+  const { loadResortWeather } = await import('../src/weatherService.js');
+  const resorts = [{id:'a',lat:40,lon:29,elevation:2000,mgm_ist_no:1},{id:'b',lat:38,lon:35,elevation:2200,mgm_ist_no:2}];
+  const model = n => ({current:{temperature_2m:n,wind_speed_10m:12,weather_code:1,time:'2026-12-16T12:00'},utc_offset_seconds:10800});
+  let release;
+  const stationGate = new Promise(resolve => { release = resolve; });
+  t.mock.method(globalThis, 'fetch', async url => {
+    const u = String(url);
+    if (u.startsWith('https://api.open-meteo.com')) return json([model(-2), model(-5)]);
+    await stationGate;
+    if (u.includes('sondurumlar?istno=1')) return json([{sicaklik:-6, ruzgarHiz:10, karYukseklik:40, veriZamani:'2026-12-16T12:00:00Z'}]);
+    return new Response('', {status:503});
+  });
+  const updates = [];
+  const run = loadResortWeather(resorts, (id, result) => updates.push([id, result.data?.dataSource]),
+    { a: {dataSource:'MGM İstasyon'}, b: {dataSource:'MGM İstasyon'} });
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.deepEqual(updates, [], 'model data must not replace MGM data on screen while stations are pending');
+  release();
+  await run;
+  assert.deepEqual(updates.find(([id]) => id === 'a'), ['a', 'MGM İstasyon']);
+  assert.deepEqual(updates.filter(([id]) => id === 'b'), [['b', 'Open-Meteo (Model)']], 'failed station falls back to the model once');
+});
