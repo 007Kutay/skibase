@@ -6,8 +6,9 @@ README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 ## Hava verisi
 
-- **Kaynaklar:** Open-Meteo dört merkezi tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
+- **Kaynaklar:** Open-Meteo bütün merkezleri tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
 - **Yenileme:** Veriler sekme oturumunda en fazla bir saat saklanır ve 10 dakikada bir yenilenir. Ekranda MGM verisi varsa yenileme sırasında model verisi onun üstüne yazılmaz. Yeni MGM isteği başarısız olursa model verisine geçilir.
+- **Kar kalınlığı:** Open-Meteo `snow_depth` (model, metre → cm) "Model tahmini" olarak gösterilir. 17.12.2026 itibarıyla MGM aracı çok parçalı adreslerde 404 veriyor ve MGM, Vercel sunucusundan gelen isteği reddediyor; bu yüzden canlıda istasyon ölçümü yok.
 - **Kar ölçümünün geçerliliği** (`resortModel.js`, `snowReading`):
   - Kaynak MGM olmalı.
   - Zaman damgasında saat dilimi bulunmalı.
@@ -20,7 +21,7 @@ README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 - **Seviyeye uygun pistler:** Seviyene karşılık gelen pist renginin referans payı kullanılır.
 - **Uzun pist ağı:** %40 seviye payı, %60 göreli pist uzunluğu.
-- **Bol kar:** %40 seviye payı, %60 göreli kar kalınlığı. Yalnızca dört merkezin hepsinde geçerli MGM ölçümü varsa uygulanır; yoksa sıralama sadece seviyeye göre yapılır ve bu ekranda yazar.
+- **Bol kar:** %40 seviye payı, %60 göreli kar kalınlığı. Yalnızca bütün merkezlerde güncel ve aynı türden kar verisi varsa (hepsi MGM ya da hepsi model) uygulanır; yoksa sıralama sadece seviyeye göre yapılır ve bu ekranda yazar.
 - **Eşit puan:** Eşit puanlı merkezlerde gerekçeye "Aynı puanda başka merkez var" eklenir.
 
 Spor türü sıralamayı değil ekipman önerisini değiştirir. Ağırlıklar MVP için seçilmiş basit kurallardır; bir güvenlik ya da uygunluk puanı değildir.

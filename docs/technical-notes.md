@@ -6,8 +6,9 @@ The details behind the short sections of the README. Last updated: 16 December 2
 
 ## Weather data
 
-- **Sources:** Open-Meteo returns all four resorts in a single multi-location request ([docs](https://open-meteo.com/en/docs)). The MGM (Turkish State Meteorological Service) station request is made separately for each resort. Model data is shown without waiting for MGM. If MGM responds, the station reading replaces the model value.
+- **Sources:** Open-Meteo returns all resorts in a single multi-location request ([docs](https://open-meteo.com/en/docs)). The MGM (Turkish State Meteorological Service) station request is made separately for each resort. Model data is shown without waiting for MGM. If MGM responds, the station reading replaces the model value.
 - **Refresh:** Data is cached in the tab session for at most one hour and refreshed every 10 minutes. If MGM data is already on screen, a refresh does not overwrite it with model data. If the new MGM request fails, the app falls back to model data.
+- **Snow depth:** Open-Meteo `snow_depth` (model, metres → cm) is shown as "Model estimate". As of 17 December 2026 the MGM proxy returns 404 for multi-segment paths and MGM refuses requests from the Vercel server, so station readings are not available in production.
 - **Snow reading validity** (`resortModel.js`, `snowReading`):
   - The source must be MGM.
   - The timestamp must include a time zone.
@@ -20,7 +21,7 @@ The details behind the short sections of the README. Last updated: 16 December 2
 
 - **Pistes for my level:** Uses the reference share of the piste colour that matches your level.
 - **Long piste network:** 40% level share, 60% relative piste length.
-- **Lots of snow:** 40% level share, 60% relative snow depth. Applied only when all four resorts have a valid MGM reading; otherwise the ranking uses level only and the screen says so.
+- **Lots of snow:** 40% level share, 60% relative snow depth. Applied only when every resort has current snow data of the same kind (all MGM readings or all model estimates); otherwise the ranking uses level only and the screen says so.
 - **Ties:** Resorts with the same score get "Another resort has the same score" added to their reason.
 
 The sport changes the gear suggestions, not the ranking. The weights are simple rules chosen for the MVP; they are not a safety or suitability score.
