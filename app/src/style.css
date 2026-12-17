@@ -145,7 +145,7 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .detail-metrics dt { font-size:12px;color:var(--muted); }
 .detail-metrics dd { margin:4px 0 0;font-weight:750;font-size:17px;font-variant-numeric:tabular-nums; }
 .detail-photo { margin:0;align-self:start; }
-.detail-photo img { width:100%;height:clamp(210px,27vw,360px);object-fit:cover; }
+.detail-photo img,.detail-photo .photo-placeholder { width:100%;height:clamp(210px,27vw,360px);object-fit:cover; }
 .detail-photo figcaption { margin-top:8px;font-size:11px;color:var(--muted); }
 .detail-photo strong { font-size:12px;color:var(--ink); }
 .forecast-table { border-collapse:collapse;width:100%;margin-top:7px;font-size:13px; }
@@ -180,7 +180,7 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .match-list { list-style:none;margin:20px 0 28px;padding:0; }
 .match-list li { display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:13px 0; }
 .match-list li:last-child { border-bottom:1px solid var(--line); }
-.match-list img { width:90px;height:65px;object-fit:cover;flex:none; }
+.match-list img,.match-list .photo-placeholder { width:90px;height:65px;object-fit:cover;flex:none; }
 .match-list li>div { flex:1;min-width:0; }
 .match-list h3 span { color:var(--muted);font-weight:450;font-size:12px;margin-left:7px; }
 .match-list p { font-size:13px;margin:4px 0; }
@@ -247,10 +247,10 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .report-footnote { font-size:11px; }
   .detail-lead,.detail-lower,.match-layout { grid-template-columns:1fr;gap:22px; }
   .detail-photo { grid-row:1; }
-  .detail-photo img { height:210px; }
+  .detail-photo img,.detail-photo .photo-placeholder { height:210px; }
   .detail-lower { margin-top:24px; }
   .detail-metrics dd { font-size:15px; }
-  .match-list img { width:61px;height:55px; }
+  .match-list img,.match-list .photo-placeholder { width:61px;height:55px; }
   .match-list li { gap:9px; }
   .match-list h3 span { display:block;margin:2px 0 0; }
   .match-list .text-link { white-space:nowrap; }
@@ -330,7 +330,8 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 }
 
 /* SKB-111: fotoğrafı olmayan merkez, örnek fiyat etiketi, kirala/al hesabı */
-.photo-placeholder { display:flex; align-items:center; justify-content:center; width:100%; background:var(--ice); border:1px solid var(--line); font-size:1.8rem; }
+.photo-placeholder { display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:var(--ice); border:1px solid var(--line); font-size:1.6rem; flex:none; }
+.resort-thumb .photo-placeholder { width:100%; height:100%; border:0; }
 .detail-photo .photo-placeholder { font-size:4rem; }
 .sample-tag { display:inline-block; margin-left:.4rem; padding:0 .4rem; border:1px solid var(--line); border-radius:999px; font-size:.7rem; font-weight:600; color:var(--muted); vertical-align:middle; text-transform:lowercase; }
 .snowfall { color:var(--muted); white-space:nowrap; }

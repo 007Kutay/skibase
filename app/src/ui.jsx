@@ -18,7 +18,8 @@ export function photoDescription(photo, lang) {
 }
 // Lisanslı arşiv fotoğrafı olmayan merkezlerde sahte görsel yerine sade bir yer tutucu gösterilir.
 export function ResortImage({ resort, width, height, loading = 'lazy', alt = '' }) {
-  if (!resortPhotos[resort.id]) return <span className="photo-placeholder" style={{aspectRatio: width + ' / ' + height}} role={alt ? 'img' : undefined} aria-label={alt || undefined}><span aria-hidden="true">🏔️</span></span>;
+  // Yer tutucu, fotoğrafın yerini tutan kutunun boyutunu alır; img gibi CSS'teki img kurallarıyla boyutlanır.
+  if (!resortPhotos[resort.id]) return <span className="photo-placeholder" role={alt ? 'img' : undefined} aria-label={alt || undefined}><span aria-hidden="true">🏔️</span></span>;
   return <img src={'/resorts/' + resort.id + '.webp'} alt={alt} loading={loading} decoding="async" width={width} height={height}/>;
 }
 export function PhotoCredit({ resort }) {
