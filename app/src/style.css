@@ -335,8 +335,21 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .detail-photo .photo-placeholder { font-size:4rem; }
 .sample-tag { display:inline-block; margin-left:.4rem; padding:0 .4rem; border:1px solid var(--line); border-radius:999px; font-size:.7rem; font-weight:600; color:var(--muted); vertical-align:middle; text-transform:lowercase; }
 .snowfall { color:var(--muted); white-space:nowrap; }
-.rent-buy { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); background:var(--paper); }
-.rent-buy h3 { margin:0 0 .75rem; }
+.rent-calc,.rent-buy { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); background:var(--paper); }
+.rent-calc h3,.rent-buy h3 { margin:0 0 .4rem; }
+.rent-group { border:0; margin:.75rem 0 0; padding:0; min-width:0; }
+.rent-group legend { font-weight:750; font-size:13px; padding:0 0 4px; }
+.rent-option { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; min-height:40px; padding:4px 0; border-bottom:1px solid var(--line); cursor:pointer; font-size:14px; }
+.rent-option.is-included { color:var(--muted); cursor:default; }
+.rent-option small { color:var(--muted); }
+.rent-price { font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); white-space:nowrap; }
+.buy-control { display:flex; flex-direction:column; gap:6px; margin:.9rem 0 .25rem; font-size:13px; }
+.buy-input { display:flex; align-items:center; gap:6px; }
+.buy-input input { width:10rem; min-height:40px; padding:8px 10px; border:1px solid #acbdbf; border-radius:3px; font:inherit; }
+.rent-sources { font-size:12px; margin-top:.4rem; }
+.rent-sources ul { margin:.4rem 0 0; padding-left:1.1rem; }
+.rent-sources a { text-decoration:underline; }
+.rent-calc .days-control { margin-top:.9rem; }
 .rent-buy-controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:.75rem; }
 .segmented { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
 .segmented button { padding:.35rem .9rem; background:transparent; border:0; font:inherit; font-size:.85rem; cursor:pointer; color:var(--ink); }

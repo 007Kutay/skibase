@@ -50,6 +50,10 @@ Every product has its product number, specifications and source link, in Turkish
 - The banner can be closed; it stays closed for the browser session (`sessionStorage`).
 - The falling snow is decorative (`aria-hidden`). It stops when the device asks for reduced motion and is hidden on small screens.
 
+## Rental prices
+
+`app/src/rentalPrices.js` holds a daily price range per resort and item. Both ends of every range are prices published by a rental shop or in local news (sources are listed in the file and in the app). Items with no published price are `null`, shown as "no price found" and left out of the total. Buying prices are not stored: the user types the price from the shop, and the app works out between which rental days buying pays off. Last researched: 17 December 2026.
+
 ## Feedback
 
 The form sends only the topic, an optional rating and the message to Web3Forms. No name, e-mail, IP or device data is added. The success message appears only when Web3Forms returns `success: true`. If the access key is empty, the form says it is "not connected yet" and blocks sending.
@@ -74,6 +78,8 @@ Resort photos come from Wikimedia Commons. They were resized and converted to We
 | Erciyes | Hmyr2021 | CC BY-SA 4.0 | 2018 |
 | Palandöken | Zeynel Cebeci | CC BY-SA 4.0 | 2015 |
 | Kartalkaya | Ozge Utan | CC BY 2.0 | 2011 |
+| Sarıkamış | Gürsoy Solmaz | CC BY-SA 4.0 | 2020 |
+| Kartepe | Kocaeligönüllüsü | CC BY-SA 4.0 | 2011 |
 
 Source pages are listed in the app and in the [design guide](../planlama/AI_SLOP_TASARIM_REHBERI.md) (Turkish).
 

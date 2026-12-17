@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { ACTION, PisteSources, WeatherSource, Difficulty, PhotoCredit, ResortImage, SeasonIcon, photoDescription, readMetric } from './ui.jsx';
-import { priceVsAverage, rentOrBuy, rentalPrice, SAMPLE_NOTE_DATE } from './rentalSamples.js';
+import { RENTAL_ITEMS, RENTAL_PRICES, RESEARCHED_AT, breakEvenDays, rentalEstimate } from './rentalPrices.js';
 import { locale, percent, useI18n } from './i18n.js';
 import { resortPhotos } from './resortPhotos.js';
 import { RETAIL_CATEGORIES } from './equipmentCatalog.js';
@@ -44,9 +44,8 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
         {showMap?<div className="map-panel"><MapErrorBoundary lat={r.lat} lon={r.lon} name={r.name} height="100%"><Suspense fallback={<p role="status">{t('detail.mapLoading')}</p>}><ResortMap lat={r.lat} lon={r.lon} name={r.name} height="100%"/></Suspense></MapErrorBoundary></div>:<button className={ACTION} onClick={()=>setShowMap(true)}>{t('detail.openMap')}</button>}
       </section>
       <section className="plain-section">
-        <h2>{t('detail.rental')}</h2><p className="muted">{t('rent.sampleNote',{date:SAMPLE_NOTE_DATE})}</p>
-        <dl className="rental-list">{r.rentals?.map(item=>{const price=rentalPrice(r.id,item);return <div key={item.item}><dt>{tp(item.item)}<span>{tp(item.desc)}</span></dt><dd>{price.value==null?t('detail.noPrice'):<>{price.value.toLocaleString(locale(lang))} {t('detail.perDay')}{price.sample&&<span className="sample-tag">{t('rent.sample')}</span>}</>}</dd></div>})}</dl>
-        <RentOrBuy resortId={r.id}/>
+        <h2>{t('detail.rental')}</h2>
+        <RentalCalculator resortId={r.id}/>
         <button className="primary-action" onClick={onMatch}>{t('detail.findGear')}</button>
         <div className="retail-reference"><h3>{t('detail.retail')}</h3><p className="muted small">{t('detail.retailNote')}</p><ul className="link-list">{RETAIL_CATEGORIES.map(item=><li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{tp(item.name)}</a></li>)}</ul></div>
       </section>
@@ -54,21 +53,35 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
   </div>;
 }
 
-function RentOrBuy({ resortId }) {
+function RentalCalculator({ resortId }) {
   const { lang, t } = useI18n();
-  const [sport,setSport]=useState('ski'),[days,setDays]=useState(5);
-  const result=rentOrBuy({resortId,sport,days}),money=v=>v.toLocaleString(locale(lang))+' ₺',diff=priceVsAverage(resortId);
-  return <section className="rent-buy" aria-labelledby="rent-buy-title">
-    <h3 id="rent-buy-title">{t('rent.title')} <span className="sample-tag">{t('rent.sample')}</span></h3>
-    <div className="rent-buy-controls">
-      <div className="segmented" role="group" aria-label={t('match.sport')}>{['ski','snowboard'].map(id=><button key={id} type="button" aria-pressed={sport===id} onClick={()=>setSport(id)}>{t('sport.'+id)}</button>)}</div>
-      <label className="days-control">{t('rent.days')} <strong>{days}</strong><input type="range" min="1" max="40" value={days} onChange={e=>setDays(Number(e.target.value))}/></label>
-    </div>
-    <dl className="rent-buy-result">
-      <div className={result.cheaper==='rent'?'is-best':''}><dt>{t('rent.rentTotal',{days})}</dt><dd>{money(result.rentTotal)}</dd></div>
-      <div className={result.cheaper==='buy'?'is-best':''}><dt>{t('rent.buyTotal')}</dt><dd>{money(result.buyTotal)}</dd></div>
-    </dl>
-    <p className="rent-buy-verdict">{t(result.cheaper==='rent'?'rent.verdictRent':'rent.verdictBuy',{breakEven:result.breakEven})}</p>
-    <p className="muted small">{t(diff>3?'rent.levelHigh':diff<-3?'rent.levelLow':'rent.levelAvg',{diff:Math.abs(diff)})} {t('rent.howto')}</p>
+  const data = RENTAL_PRICES[resortId];
+  const [set,setSet]=useState('skiSet'),[extras,setExtras]=useState(['helmet']),[days,setDays]=useState(3),[buy,setBuy]=useState('');
+  if (!data) return <p className="muted">{t('detail.noPrice')}</p>;
+  const money=v=>v.toLocaleString(locale(lang));
+  const range=p=>p?(p.min===p.max?money(p.min):money(p.min)+'–'+money(p.max))+' ₺':t('rent.notFound');
+  const toggle=id=>setExtras(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  const est=rentalEstimate(resortId,{set,extras,days});
+  const even=breakEvenDays(Number(buy),rentalEstimate(resortId,{set,extras,days:1}));
+  const span=(a,b)=>a===b?money(a)+' ₺':money(a)+' – '+money(b)+' ₺';
+  return <section className="rent-calc" aria-labelledby="rent-calc-title">
+    <h3 id="rent-calc-title">{t('rent.title')}</h3>
+    <p className="muted small">{t('rent.intro',{season:data.season})}</p>
+    <fieldset className="rent-group"><legend>{t('rent.main')}</legend>
+      {[...RENTAL_ITEMS.filter(i=>i.set).map(i=>i.id),null].map(id=><label key={id??'none'} className="rent-option"><input type="radio" name={'rent-set-'+resortId} checked={set===id} onChange={()=>setSet(id)}/><span>{t(id?'rent.item.'+id:'rent.none')}</span>{id&&<span className="rent-price">{range(data.prices[id])}</span>}</label>)}
+    </fieldset>
+    <fieldset className="rent-group"><legend>{t('rent.extras')}</legend>
+      {RENTAL_ITEMS.filter(i=>!i.set).map(({id})=>{const included=id==='boots'&&set;return <label key={id} className={'rent-option'+(included?' is-included':'')}><input type="checkbox" checked={included?true:extras.includes(id)} disabled={!!included} onChange={()=>toggle(id)}/><span>{t('rent.item.'+id)}{included&&<small> · {t('rent.inSet')}</small>}</span><span className="rent-price">{included?'':range(data.prices[id])}</span></label>})}
+    </fieldset>
+    <label className="days-control">{t('rent.days')} <strong>{days}</strong><input type="range" min="1" max="30" value={days} onChange={e=>setDays(Number(e.target.value))}/></label>
+    {est.items>0?<dl className="rent-buy-result">
+      <div><dt>{t('rent.perDay')}</dt><dd>{span(est.dayMin,est.dayMax)}</dd></div>
+      <div className="is-best"><dt>{t('rent.total',{days})}</dt><dd>{span(est.totalMin,est.totalMax)}</dd></div>
+    </dl>:<p className="muted">{t('rent.pick')}</p>}
+    {est.missing.length>0&&<p className="warning-text">{t('rent.missing',{items:est.missing.map(id=>t('rent.item.'+id)).join(', ')})}</p>}
+    <label className="buy-control">{t('rent.buyLabel')}<span className="buy-input"><input type="number" inputMode="numeric" min="0" step="100" placeholder={t('rent.buyPlaceholder')} value={buy} onChange={e=>setBuy(e.target.value)}/> ₺</span></label>
+    {even&&<p className="rent-buy-verdict">{even.earliest===even.latest?t('rent.breakEvenOne',{day:even.earliest}):t('rent.breakEven',{from:even.earliest,to:even.latest})}</p>}
+    <p className="muted small">{lang==='en'?data.noteEn:data.note} {t('rent.disclaimer',{date:RESEARCHED_AT})}</p>
+    <details className="rent-sources"><summary>{t('rent.sources')}</summary><ul>{data.sources.map(src=><li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label} ↗</a></li>)}</ul></details>
   </section>;
 }
