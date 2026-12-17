@@ -13,11 +13,18 @@ export function PisteSources({ resort }) {
   return <ul className="link-list">{resort.piste_sources?.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{p(source.label)} ↗</a></li>)}</ul>;
 }
 export function photoDescription(photo, lang) {
+  if (!photo) return '';
   return lang === 'en' ? photo.descriptionEn : photo.description;
+}
+// Lisanslı arşiv fotoğrafı olmayan merkezlerde sahte görsel yerine sade bir yer tutucu gösterilir.
+export function ResortImage({ resort, width, height, loading = 'lazy', alt = '' }) {
+  if (!resortPhotos[resort.id]) return <span className="photo-placeholder" style={{aspectRatio: width + ' / ' + height}} role={alt ? 'img' : undefined} aria-label={alt || undefined}><span aria-hidden="true">🏔️</span></span>;
+  return <img src={'/resorts/' + resort.id + '.webp'} alt={alt} loading={loading} decoding="async" width={width} height={height}/>;
 }
 export function PhotoCredit({ resort }) {
   const { lang, t } = useI18n();
   const photo = resortPhotos[resort.id];
+  if (!photo) return null;
   // Çekim yılı arşiv fotoğrafına aittir; hava verisinin zamanı WeatherSource'ta "Veri:" ile ayrı gösterilir.
   return <span>{photoDescription(photo, lang)} · {t('photo.shot')}: {photo.year} · {t('photo.by')}: {photo.author} · {t('photo.license')}: <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a> {t('photo.resized')} · <a href={photo.source} target="_blank" rel="noopener noreferrer">{t('photo.source')}</a></span>;
 }

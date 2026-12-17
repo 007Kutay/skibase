@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { shortName, snowReading, sortedResorts } from './resortModel.js';
-import { ACTION, WeatherSource, Difficulty, PhotoCredit, SeasonIcon, readMetric } from './ui.jsx';
+import { ACTION, WeatherSource, Difficulty, PhotoCredit, ResortImage, SeasonIcon, readMetric } from './ui.jsx';
+import { resortPhotos } from './resortPhotos.js';
 import { percent, useI18n } from './i18n.js';
 
 const SORTS = ['default', 'name', 'temperature', 'windSpeed', 'snowDepth'];
@@ -18,7 +19,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
     [t('m.temperature'), (r,d)=>readMetric(d?.temperature,'°C')],
     [t('m.snow'), (r,d,entry)=>{
       const snow=snowReading(entry,now,{keepWhileLoading:true,lang});
-      return snow.value==null?snow.label:readMetric(snow.value,'cm');
+      return snow.value==null?snow.label:readMetric(snow.value,'cm')+' · '+snow.label;
     }],
     [t('m.wind'), (r,d)=>readMetric(d?.windSpeed,wind)],
     [t('m.network'), r=>r.slopes.total_km+' km'],
@@ -45,7 +46,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
             <div className="report-main">
               <a className="resort-ident" href={'#merkez/'+resort.id}>
-                <span className="resort-thumb"><img src={'/resorts/'+resort.id+'.webp'} alt="" loading={index<2?'eager':'lazy'} decoding="async" width="160" height="100"/></span>
+                <span className="resort-thumb"><ResortImage resort={resort} width={160} height={100} loading={index<2?'eager':'lazy'}/></span>
                 <span className="resort-ident-text"><h3 className="resort-link">{shortName(resort)} <span aria-hidden="true">→</span></h3><span className="resort-city muted">{resort.city}</span></span>
               </a>
               <div className="report-metric"><span className="mobile-label">{t('col.weather')}</span><strong>{readMetric(d?.temperature,'°C')}</strong><span>{p(d?.weatherDescription) || t('noData')}</span></div>
@@ -57,7 +58,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
           </article>
         })}
         <div className="report-footnote"><p>{t('photos.note')}</p>
-          <details><summary>{t('photos.info')}</summary><ul>{resorts.map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
+          <details><summary>{t('photos.info')}</summary><ul>{resorts.filter(r=>resortPhotos[r.id]).map(r=><li key={r.id}><PhotoCredit resort={r}/></li>)}</ul></details></div>
       </section>
       <aside className="report-sidebar" aria-label={t('sidebar.label')}>
         <section className="side-section">

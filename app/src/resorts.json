@@ -23,20 +23,55 @@
     },
     "sales_tip": "Değişken nem ve rüzgar koşulları: katmanlı sistem ve all-mountain seçim şart.",
     "recommendations": [
-      { "category": "giysi", "label": "Giysi", "item": "Merino bazlı nem emici içlik + su geçirmez softshell ceket" },
-      { "category": "ekipman", "label": "Ekipman", "item": "All-mountain kayak (90-100mm bel) veya hibrit snowboard" },
-      { "category": "gozluk", "label": "Gözlük", "item": "S2/S3 çok katmanlı lens — nem ve parlama önleme" }
+      {
+        "category": "giysi",
+        "label": "Giysi",
+        "item": "Merino bazlı nem emici içlik + su geçirmez softshell ceket"
+      },
+      {
+        "category": "ekipman",
+        "label": "Ekipman",
+        "item": "All-mountain kayak (90-100mm bel) veya hibrit snowboard"
+      },
+      {
+        "category": "gozluk",
+        "label": "Gözlük",
+        "item": "S2/S3 çok katmanlı lens — nem ve parlama önleme"
+      }
     ],
     "bg_image": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Uluda%C4%9F_from_plane.jpg",
     "piste_sources": [
-      {"label": "Uludağinfo · Pist haritası ve lift durumu", "url": "https://www.uludaginfo.com/tr/harita"}
+      {
+        "label": "Uludağinfo · Pist haritası ve lift durumu",
+        "url": "https://www.uludaginfo.com/tr/harita"
+      }
     ],
     "rentals": [
-      { "item": "Kayak Seti", "desc": "Kayak + Bağlama + Bot", "price_day": null },
-      { "item": "Snowboard Seti", "desc": "Board + Bağlama + Bot", "price_day": null },
-      { "item": "Kask", "desc": "Yetişkin / Çocuk", "price_day": null },
-      { "item": "Gözlük", "desc": "Yetişkin", "price_day": null },
-      { "item": "Çocuk Kayak Seti", "desc": "Kayak + Bot + Bağlama", "price_day": null }
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
     ]
   },
   {
@@ -63,21 +98,59 @@
     },
     "sales_tip": "3400m'de UV ve rüzgar çift tehdit — aynalı cam gözlük ve hardshell olmadan zirveye çıkma.",
     "recommendations": [
-      { "category": "giysi", "label": "Giysi", "item": "Hardshell 3L membran ceket + premium termal içlik seti" },
-      { "category": "ekipman", "label": "Ekipman", "item": "Carving kayak veya sert flex all-mountain (buzlu sert zemin)" },
-      { "category": "gozluk", "label": "Gözlük", "item": "Aynalı S3/S4 lens — 3400m yüksek UV koruması zorunlu" }
+      {
+        "category": "giysi",
+        "label": "Giysi",
+        "item": "Hardshell 3L membran ceket + premium termal içlik seti"
+      },
+      {
+        "category": "ekipman",
+        "label": "Ekipman",
+        "item": "Carving kayak veya sert flex all-mountain (buzlu sert zemin)"
+      },
+      {
+        "category": "gozluk",
+        "label": "Gözlük",
+        "item": "Aynalı S3/S4 lens — 3400m yüksek UV koruması zorunlu"
+      }
     ],
     "bg_image": "https://images.unsplash.com/photo-1512273222628-4daea6e55abb?auto=format&fit=crop&q=80",
     "piste_sources": [
-      {"label": "Erciyes · Pist haritası", "url": "https://www.erciyeskayak.com/tr/pist-haritasi"},
-      {"label": "Erciyes · Pist ve teleferik durumu", "url": "https://www.erciyeskayak.com/tr/pist-ve-teleferik-durumu"}
+      {
+        "label": "Erciyes · Pist haritası",
+        "url": "https://www.erciyeskayak.com/tr/pist-haritasi"
+      },
+      {
+        "label": "Erciyes · Pist ve teleferik durumu",
+        "url": "https://www.erciyeskayak.com/tr/pist-ve-teleferik-durumu"
+      }
     ],
     "rentals": [
-      { "item": "Kayak Seti", "desc": "Kayak + Bağlama + Bot", "price_day": null },
-      { "item": "Snowboard Seti", "desc": "Board + Bağlama + Bot", "price_day": null },
-      { "item": "Kask", "desc": "Yetişkin / Çocuk", "price_day": null },
-      { "item": "Gözlük", "desc": "Yetişkin", "price_day": null },
-      { "item": "Çocuk Kayak Seti", "desc": "Kayak + Bot + Bağlama", "price_day": null }
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
     ]
   },
   {
@@ -104,21 +177,59 @@
     },
     "sales_tip": "Türkiye'nin en sert ve dik pistleri: yüksek flex ekipman ile tam termal sistem olmadan inme.",
     "recommendations": [
-      { "category": "giysi", "label": "Giysi", "item": "3 katmanlı termal sistem — -20°C'ye kadar aktif performans" },
-      { "category": "ekipman", "label": "Ekipman", "item": "Sert flex (80-110) FIS tescilli kayak veya directional board" },
-      { "category": "gozluk", "label": "Gözlük", "item": "Çift camlı anti-fog sistem — soğuk donmaya karşı zorunlu" }
+      {
+        "category": "giysi",
+        "label": "Giysi",
+        "item": "3 katmanlı termal sistem — -20°C'ye kadar aktif performans"
+      },
+      {
+        "category": "ekipman",
+        "label": "Ekipman",
+        "item": "Sert flex (80-110) FIS tescilli kayak veya directional board"
+      },
+      {
+        "category": "gozluk",
+        "label": "Gözlük",
+        "item": "Çift camlı anti-fog sistem — soğuk donmaya karşı zorunlu"
+      }
     ],
     "bg_image": "https://okuldisiogrenme-cdn-small.eba.gov.tr/uploads/places/6951788751392.jpg",
     "piste_sources": [
-      {"label": "Ejder3200 · Merkez ve harita", "url": "https://ejder3200.com/merkez/palandoken"},
-      {"label": "Ejder3200 · Pist durumları", "url": "https://www.ejder3200.com/merkez/palandoken?tab=pistes"}
+      {
+        "label": "Ejder3200 · Merkez ve harita",
+        "url": "https://ejder3200.com/merkez/palandoken"
+      },
+      {
+        "label": "Ejder3200 · Pist durumları",
+        "url": "https://www.ejder3200.com/merkez/palandoken?tab=pistes"
+      }
     ],
     "rentals": [
-      { "item": "Kayak Seti", "desc": "Kayak + Bağlama + Bot", "price_day": null },
-      { "item": "Snowboard Seti", "desc": "Board + Bağlama + Bot", "price_day": null },
-      { "item": "Kask", "desc": "Yetişkin / Çocuk", "price_day": null },
-      { "item": "Gözlük", "desc": "Yetişkin", "price_day": null },
-      { "item": "Çocuk Kayak Seti", "desc": "Kayak + Bot + Bağlama", "price_day": null }
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
     ]
   },
   {
@@ -145,21 +256,155 @@
     },
     "sales_tip": "Sık sisli havalarda kontrast artırıcı gözlük; bol taze kar alanları için geniş tabanlı ekipman.",
     "recommendations": [
-      { "category": "giysi", "label": "Giysi", "item": "Su geçirmez 3L membran ceket + ısı yönetimli midlayer" },
-      { "category": "ekipman", "label": "Ekipman", "item": "Geniş tabanlı powder/freestyle snowboard veya all-mountain" },
-      { "category": "gozluk", "label": "Gözlük", "item": "S1/S2 sarı-turuncu kontrast cam — sis ve flat-light koşullar" }
+      {
+        "category": "giysi",
+        "label": "Giysi",
+        "item": "Su geçirmez 3L membran ceket + ısı yönetimli midlayer"
+      },
+      {
+        "category": "ekipman",
+        "label": "Ekipman",
+        "item": "Geniş tabanlı powder/freestyle snowboard veya all-mountain"
+      },
+      {
+        "category": "gozluk",
+        "label": "Gözlük",
+        "item": "S1/S2 sarı-turuncu kontrast cam — sis ve flat-light koşullar"
+      }
     ],
     "bg_image": "https://images.unsplash.com/photo-1478265409131-1f65c88f965c?auto=format&fit=crop&q=80",
     "piste_sources": [
-      {"label": "Kartal Otel · Pist haritası", "url": "https://kartalotel.com/kayak/pist-haritasi/"},
-      {"label": "Kaya Palazzo · Pist haritası", "url": "https://kayapalazzohotels.com/kaya-palazzo-ski-mountain-resort/kayak/"}
+      {
+        "label": "Kartal Otel · Pist haritası",
+        "url": "https://kartalotel.com/kayak/pist-haritasi/"
+      },
+      {
+        "label": "Kaya Palazzo · Pist haritası",
+        "url": "https://kayapalazzohotels.com/kaya-palazzo-ski-mountain-resort/kayak/"
+      }
     ],
     "rentals": [
-      { "item": "Kayak Seti", "desc": "Kayak + Bağlama + Bot", "price_day": null },
-      { "item": "Snowboard Seti", "desc": "Board + Bağlama + Bot", "price_day": null },
-      { "item": "Kask", "desc": "Yetişkin / Çocuk", "price_day": null },
-      { "item": "Gözlük", "desc": "Yetişkin", "price_day": null },
-      { "item": "Çocuk Kayak Seti", "desc": "Kayak + Bot + Bağlama", "price_day": null }
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
+    ]
+  },
+  {
+    "id": "sarikamis",
+    "name": "Sarıkamış Kayak Merkezi",
+    "city": "Kars",
+    "lat": 40.3155,
+    "lon": 42.5795,
+    "elevation": 2300,
+    "mgm_ist_no": null,
+    "slopes": {
+      "green_blue_percent": 37,
+      "red_percent": 39,
+      "black_percent": 24,
+      "total_km": 21
+    },
+    "piste_sources": [
+      {
+        "label": "Skiresort.info · Pist bilgisi (bağımsız kaynak)",
+        "url": "https://skiresort.info/ski-resort/sarikamis/slope-offering"
+      }
+    ],
+    "rentals": [
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
+    ]
+  },
+  {
+    "id": "kartepe",
+    "name": "Kartepe Kayak Merkezi",
+    "city": "Kocaeli",
+    "lat": 40.662,
+    "lon": 30.125,
+    "elevation": 1550,
+    "mgm_ist_no": null,
+    "slopes": {
+      "green_blue_percent": 36,
+      "red_percent": 45,
+      "black_percent": 19,
+      "total_km": 21
+    },
+    "piste_sources": [
+      {
+        "label": "Skiresort.info · Pist bilgisi (bağımsız kaynak)",
+        "url": "https://www.skiresort.info/ski-resort/green-park-resort-kartepe"
+      }
+    ],
+    "rentals": [
+      {
+        "item": "Kayak Seti",
+        "desc": "Kayak + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Snowboard Seti",
+        "desc": "Board + Bağlama + Bot",
+        "price_day": null
+      },
+      {
+        "item": "Kask",
+        "desc": "Yetişkin / Çocuk",
+        "price_day": null
+      },
+      {
+        "item": "Gözlük",
+        "desc": "Yetişkin",
+        "price_day": null
+      },
+      {
+        "item": "Çocuk Kayak Seti",
+        "desc": "Kayak + Bot + Bağlama",
+        "price_day": null
+      }
     ]
   }
 ]
