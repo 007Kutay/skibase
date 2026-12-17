@@ -123,6 +123,10 @@ async function fetchMgmForecast(istNo) {
     if (!Array.isArray(data) || data.length === 0) return null;
 
     const item = data[0];
+    // Bazı istasyonların tahmin kaydı yıllardır güncellenmemiş (ör. Kartepe: 2017).
+    // İlk tahmin günü dünden eskiyse MGM tahmini yok sayılır, Open-Meteo tahmini kullanılır.
+    const firstDay = Date.parse(item?.tarihGun1);
+    if (!Number.isFinite(firstDay) || firstDay < Date.now() - 2 * 24 * 60 * 60 * 1000) return null;
     const forecast = [];
 
     for (let i = 1; i <= 5; i++) {

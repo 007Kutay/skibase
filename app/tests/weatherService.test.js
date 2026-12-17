@@ -108,3 +108,16 @@ test('a refresh keeps on-screen MGM data until the station answers, and falls ba
   assert.deepEqual(updates.find(([id]) => id === 'a'), ['a', 'MGM İstasyon']);
   assert.deepEqual(updates.filter(([id]) => id === 'b'), [['b', 'Open-Meteo (Model)']], 'failed station falls back to the model once');
 });
+
+test('an outdated MGM forecast (e.g. from 2017) is ignored in favour of the model forecast', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    const u = String(url);
+    if (u.includes('sondurumlar')) return json([{sicaklik:1.3, ruzgarHiz:0.7, karYukseklik:60, hadiseKodu:'A', veriZamani:new Date().toISOString()}]);
+    if (u.includes('tahminler')) return json([{tarihGun1:'2017-08-17T00:00:00.000Z', enDusukGun1:12, enYuksekGun1:25, hadiseGun1:'A'}]);
+    return json({current:{temperature_2m:0, wind_speed_10m:5, weather_code:0, time:'2026-12-17T18:30'}, daily:{time:['2026-12-17','2026-12-18'],weather_code:[0,71],temperature_2m_max:[2,1],temperature_2m_min:[-4,-5],snowfall_sum:[0,2]}, utc_offset_seconds:10800});
+  });
+  const result = await getWeatherData(40.6, 30.1, 1320, 17630);
+  assert.equal(result.data.snowDepth, 60);
+  assert.equal(result.data.forecastSource, 'Open-Meteo');
+  assert.equal(result.data.forecast[0].date, '2026-12-18');
+});

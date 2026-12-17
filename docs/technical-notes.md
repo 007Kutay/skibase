@@ -8,7 +8,7 @@ The details behind the short sections of the README. Last updated: 16 December 2
 
 - **Sources:** Open-Meteo returns all resorts in a single multi-location request ([docs](https://open-meteo.com/en/docs)). The MGM (Turkish State Meteorological Service) station request is made separately for each resort. Model data is shown without waiting for MGM. If MGM responds, the station reading replaces the model value.
 - **Refresh:** Data is cached in the tab session for at most one hour and refreshed every 10 minutes. If MGM data is already on screen, a refresh does not overwrite it with model data. If the new MGM request fails, the app falls back to model data.
-- **Snow depth:** Open-Meteo `snow_depth` (model, metres → cm) is shown as "Model estimate". As of 17 December 2026 the MGM proxy returns 404 for multi-segment paths and MGM refuses requests from the Vercel server, so station readings are not available in production.
+- **Snow depth:** Open-Meteo `snow_depth` (model, metres → cm) is shown as "Model estimate". It is used only when the MGM station has no reading. Until 17 December 2026 the MGM proxy (`[...path].js`) matched only one path segment on Vercel and returned 404, so production never showed MGM data; it is now a single `api/mgm.js` with an allow-list of MGM paths. An MGM daily forecast whose first day is more than two days old (the Kartepe station's dates from 2017) is ignored.
 - **Snow reading validity** (`resortModel.js`, `snowReading`):
   - The source must be MGM.
   - The timestamp must include a time zone.

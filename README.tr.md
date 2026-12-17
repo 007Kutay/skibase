@@ -27,7 +27,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 ## 🌨️ Veriyi nasıl ele alıyor
 
 - **Hava:** Hava ve rüzgâr Open-Meteo modelinden geliyor. MGM istasyonuna ulaşılabildiğinde istasyon ölçümü kullanılıyor ve kaynak satırında "MGM İstasyon" yazıyor.
-- **Kar:** MGM istasyonuna ulaşılabildiğinde onun ölçümü kullanılıyor. MGM servisine şu an barındırma sunucusundan ulaşılamıyor; bu yüzden kar kalınlığı çoğunlukla Open-Meteo modelinden geliyor ve "Model tahmini" diye yazıyor. Ölçüm ve model aynı sıralamada karıştırılmıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz veri nedeniyle birlikte gösteriliyor.
+- **Kar:** Kar kalınlığı her merkezdeki MGM istasyonundan geliyor (altı merkezin hepsinde istasyon var). İstasyonda ölçüm yoksa Open-Meteo model değeri gösteriliyor ve "Model tahmini" diye yazıyor. Ölçüm ve model aynı sıralamada karıştırılmıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz veri nedeniyle birlikte gösteriliyor.
 - **Pist bilgisi:** Pist uzunlukları ve zorluk oranları referans veri; işletmeci tarafından güncel olarak doğrulanmadı. Açık/kapalı pist ve lift durumu gösterilmiyor; işletmecinin sayfasına bağlantı veriliyor.
 - **Kiralama fiyatları:** Merkezler fiyat listelerini gönderene kadar kiralama fiyatları **örnek (sentetik) değerler** ve her yerde "örnek" etiketiyle gösteriliyor. Kirala/al hesabı bunlarla, set almanın kaçıncı günden sonra kâra geçtiğini gösteriyor.
 - **Ekipman:** Fiyat ve stok bilgisi kopyalanmıyor. Ürün fotoğrafı ve güncel fiyat Decathlon'un ürün sayfasında. SkiBase, Decathlon'un resmi aracı değil.

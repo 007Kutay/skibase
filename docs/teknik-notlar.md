@@ -8,7 +8,7 @@ README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 - **Kaynaklar:** Open-Meteo bütün merkezleri tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
 - **Yenileme:** Veriler sekme oturumunda en fazla bir saat saklanır ve 10 dakikada bir yenilenir. Ekranda MGM verisi varsa yenileme sırasında model verisi onun üstüne yazılmaz. Yeni MGM isteği başarısız olursa model verisine geçilir.
-- **Kar kalınlığı:** Open-Meteo `snow_depth` (model, metre → cm) "Model tahmini" olarak gösterilir. 17.12.2026 itibarıyla MGM aracı çok parçalı adreslerde 404 veriyor ve MGM, Vercel sunucusundan gelen isteği reddediyor; bu yüzden canlıda istasyon ölçümü yok.
+- **Kar kalınlığı:** Open-Meteo `snow_depth` (model, metre → cm) "Model tahmini" olarak gösterilir. Yalnızca MGM istasyonunda ölçüm yoksa kullanılır. 17.12.2026'ya kadar MGM aracı (`[...path].js`) Vercel'de yalnızca tek parçalı adresleri yakalayıp 404 verdiği için canlıda hiç MGM verisi görünmüyordu; artık izin listeli tek bir `api/mgm.js` var. İlk günü iki günden eski MGM tahmini (Kartepe istasyonununki 2017'den) yok sayılır.
 - **Kar ölçümünün geçerliliği** (`resortModel.js`, `snowReading`):
   - Kaynak MGM olmalı.
   - Zaman damgasında saat dilimi bulunmalı.

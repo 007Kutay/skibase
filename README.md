@@ -27,7 +27,7 @@ A web app for people heading to the slopes who don't know which resort suits the
 ## 🌨️ How it treats the data
 
 - **Weather:** Temperature and wind come from the Open-Meteo model. When an MGM (Turkish State Meteorological Service) station can be reached, its reading is used and the source line says "MGM station".
-- **Snow:** MGM station readings are used when the station can be reached. The MGM service can't be reached from the hosting server at the moment, so snow depth usually comes from the Open-Meteo model and is labelled "Model estimate". Measured and modelled values are never mixed in one ranking. Data older than 24 hours, dated in the future or with an unclear time zone is left out and shown with the reason.
+- **Snow:** Snow depth comes from the MGM station at each resort (all six resorts have one). If a station has no reading, the Open-Meteo model value is shown instead and labelled "Model estimate". Measured and modelled values are never mixed in one ranking. Data older than 24 hours, dated in the future or with an unclear time zone is left out and shown with the reason.
 - **Pistes:** Piste lengths and difficulty shares are reference data and have not been confirmed as current by the operators. Open/closed pistes and lift status are not shown; the app links to the operator's page instead.
 - **Rental prices:** Until the resorts send their price lists, rental prices are **sample (synthetic) values** and are tagged "sample" everywhere. The rent-or-buy calculator uses them to show from which day buying a set pays off.
 - **Gear:** Prices and stock are not copied. Product photos and current prices are on Decathlon's product pages. SkiBase is not an official Decathlon tool.
