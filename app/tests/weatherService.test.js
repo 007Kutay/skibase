@@ -20,14 +20,16 @@ test('MGM missing measurements and unknown observation time are not fabricated',
   assert.equal(result.data.liftWarning,false);
   assert.equal(result.data.forecast[0].minTemp,'—');
 });
-test('fallback has no snow measurements and labels model forecast', async t => {
+test('fallback labels model forecast; model snow depth is converted to cm and marked as model', async t => {
   t.mock.method(globalThis, 'fetch', async url => String(url).startsWith('https://api.open-meteo.com')
-    ? json({current:{temperature_2m:0, wind_speed_10m:42, weather_code:0,time:'2026-12-16T14:30'}, utc_offset_seconds:10800})
+    ? json({current:{temperature_2m:0, wind_speed_10m:42, weather_code:0, snow_depth:0.655, time:'2026-12-16T14:30'}, daily:{time:['2026-12-16','2026-12-17'],weather_code:[71,71],temperature_2m_max:[0,1],temperature_2m_min:[-5,-4],snowfall_sum:[2,3.5]}, utc_offset_seconds:10800})
     : new Response('',{status:503}));
   const result = await getWeatherData(1,2,3,4);
   assert.equal(result.success,true);
   assert.equal(result.data.temperature,'0.0');
-  assert.equal(result.data.snowDepth,null);
+  assert.equal(result.data.snowDepth,66);
+  assert.equal(result.data.snowSource,'Open-Meteo');
+  assert.equal(result.data.forecast[0].snowfall,3.5);
   assert.equal(result.data.lastUpdated,'2026-12-16T11:30:00.000Z');
   assert.equal(result.data.liftWarning,true);
   assert.equal(result.data.forecastSource,'Open-Meteo');

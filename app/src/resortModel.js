@@ -76,14 +76,16 @@ export function snowReading(entry, now = Date.now(), { keepWhileLoading = false,
   if (data?.snowDepth == null) return { value: null, label: t('snow.none') };
   if (typeof data.snowDepth !== 'number' || !Number.isFinite(data.snowDepth) || data.snowDepth < 0)
     return { value: null, label: t('snow.invalid') };
-  if (data.snowSource !== 'MGM') return { value: null, label: t('snow.unverified') };
+  // MGM istasyon ölçümü ile Open-Meteo model tahmini ayrı etiketlenir; ikisi aynı sıralamada karıştırılmaz.
+  const source = data.snowSource === 'MGM' ? 'mgm' : data.snowSource === 'Open-Meteo' ? 'model' : null;
+  if (!source) return { value: null, label: t('snow.unverified') };
   if (entry.error) return { value: null, label: t('snow.refreshFailed') };
   const { status } = observationTimeStatus(data.lastUpdated, now);
   if (entry.loading) return keepWhileLoading && status === 'fresh'
-    ? { value: data.snowDepth, label: t('snow.keeping') }
+    ? { value: data.snowDepth, label: t(source === 'mgm' ? 'snow.keeping' : 'snow.modelKeeping'), source }
     : { value: null, label: t('snow.refreshing') };
   if (status !== 'fresh') return { value: null, label: timeLabel(status, lang) };
-  return { value: data.snowDepth, label: t('snow.mgm') };
+  return { value: data.snowDepth, label: t(source === 'mgm' ? 'snow.mgm' : 'snow.model'), source };
 }
 
 export function observedSnow(entry, now = Date.now()) {
@@ -113,9 +115,12 @@ export function sortedResorts(resorts, entries = {}, sort = 'default', now = Dat
 export function rankResorts(resorts, profile, entries = {}, now = Date.now(), lang = 'tr') {
   const level = LEVELS.find(item => item.id === profile.level);
   if (!level || !PRIORITIES.some(item => item.id === profile.priority)) return { results: [], snowUsed: false };
-  const snows = resorts.map(resort => observedSnow(entries[resort.id], now));
-  // Use snow only if all comparable resorts have recent readings.
-  const snowUsed = profile.priority === 'snow' && snows.length > 0 && snows.every(value => value != null);
+  const readings = resorts.map(resort => snowReading(entries[resort.id], now));
+  const snows = readings.map(reading => reading.value);
+  // Kar ancak bütün merkezlerde güncel ve aynı türden (hepsi MGM ya da hepsi model) veri varsa kullanılır.
+  const snowUsed = profile.priority === 'snow' && snows.length > 0 && snows.every(value => value != null)
+    && new Set(readings.map(reading => reading.source)).size === 1;
+  const snowKind = snowUsed ? readings[0].source : null;
   const longest = Math.max(1, ...resorts.map(resort => resort.slopes.total_km));
   const deepest = Math.max(1, ...snows.filter(value => value != null));
   const results = resorts.map((resort, i) => {
@@ -129,7 +134,7 @@ export function rankResorts(resorts, profile, entries = {}, now = Date.now(), la
         : levelScore;
     const reasons = [translate(lang, 'reason.share', { color: translate(lang, 'color.' + level.id), share })];
     if (profile.priority === 'distance') reasons.push(translate(lang, 'reason.network', { km: resort.slopes.total_km }));
-    if (snowUsed) reasons.push(translate(lang, 'reason.snow', { cm: snows[i] }));
+    if (snowUsed) reasons.push(translate(lang, snowKind === 'mgm' ? 'reason.snow' : 'reason.snowModel', { cm: snows[i] }));
     return { resort, score, reasons };
   }).sort((a, b) => b.score - a.score || a.resort.id.localeCompare(b.resort.id));
   const countByScore = new Map();
