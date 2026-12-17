@@ -2,6 +2,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api-mgm/:path*", "destination": "/api/mgm/:path*" }
+    {
+      "source": "/api-mgm/:path*",
+      "destination": "/api/mgm?path=:path*"
+    }
   ]
 }

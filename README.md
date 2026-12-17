@@ -4,7 +4,7 @@
 
 **🎄 2027 season edition · Happy New Year! 🎆**
 
-A web app for people heading to the slopes who don't know which resort suits their level or which gear to pick. It shows the weather and snow data for Uludağ, Erciyes, Palandöken and Kartalkaya with its source and time, then suggests resorts and gear for your level.
+A web app for people heading to the slopes who don't know which resort suits their level or which gear to pick. It shows the weather and snow data for six Turkish resorts (Uludağ, Erciyes, Palandöken, Kartalkaya, Sarıkamış, Kartepe) with its source and time, then suggests resorts and gear for your level.
 
 **[🎿 Open SkiBase](https://skibase-cyan.vercel.app/?lang=en)** · [Türkçe sürüm](https://skibase-cyan.vercel.app)
 
@@ -16,7 +16,7 @@ A web app for people heading to the slopes who don't know which resort suits the
 
 ## ✨ What it does
 
-- 🏔️ **Resorts:** Temperature, snow depth and wind for four resorts side by side. Every row says where the data comes from and what time it belongs to. Pick up to four resorts and compare them in one table. Open a resort for a 5-day forecast, piste information and links to the operator's own pages.
+- 🏔️ **Resorts:** Temperature, snow depth and wind for six resorts side by side. Every row says where the data comes from and what time it belongs to. Pick two or more resorts and compare them in one table. Open a resort for a 5-day forecast with expected snowfall, piste information, links to the operator's own pages and a rental calculator: tick the items you need and get the daily and total price range; enter a shop price to see when buying pays off.
 - 🎿 **SkiMatch:** Choose your level (beginner, intermediate, advanced), your sport (ski, snowboard) and your priority. Resorts are ranked accordingly, and every place in the ranking comes with its reason. Below that are gear examples for your level from the Decathlon Türkiye catalogue, with links to the product pages.
 - 💌 **Feedback:** An anonymous form that asks for no name or e-mail. Messages reach the developer's inbox through Web3Forms.
 - 🌍 **Turkish / English:** The TR/EN switch in the top right changes the whole interface, including weather descriptions and gear suggestions. The choice is remembered in the browser, and `?lang=en` opens the app straight in English.
@@ -27,8 +27,9 @@ A web app for people heading to the slopes who don't know which resort suits the
 ## 🌨️ How it treats the data
 
 - **Weather:** Temperature and wind come from the Open-Meteo model. When an MGM (Turkish State Meteorological Service) station can be reached, its reading is used and the source line says "MGM station".
-- **Snow:** Snow depth is taken only from MGM stations. A reading that is older than 24 hours, dated in the future or has an unclear time zone is left out of the ranking and shown with the reason. With no reading, the app says "No reading" instead of zero.
+- **Snow:** Snow depth comes from the MGM station at each resort (all six resorts have one). If a station has no reading, the Open-Meteo model value is shown instead and labelled "Model estimate". Measured and modelled values are never mixed in one ranking. Data older than 24 hours, dated in the future or with an unclear time zone is left out and shown with the reason.
 - **Pistes:** Piste lengths and difficulty shares are reference data and have not been confirmed as current by the operators. Open/closed pistes and lift status are not shown; the app links to the operator's page instead.
+- **Rental prices:** Daily price ranges for each item (ski set, snowboard set, boots, helmet, goggles, jacket, trousers, gloves) come from local news and rental shops' own lists for the 2026/27 season (2025/26 where no newer list exists), with the sources linked under each calculator. Items without a published price are shown as "no price found" and left out of the total. Nothing is estimated.
 - **Gear:** Prices and stock are not copied. Product photos and current prices are on Decathlon's product pages. SkiBase is not an official Decathlon tool.
 
 ## 🛠️ Getting started

@@ -9,3 +9,14 @@ export function newYearSeason(now = Date.now()) {
   if (month === 1 && day <= 15) return year;
   return null;
 }
+
+// Aralık'ta yeni yıl henüz gelmedi: "Mutlu yıllar" yerine "yeni yıl yaklaşıyor" denir.
+export function beforeNewYear(now = Date.now()) {
+  const month = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', month: 'numeric' }).format(new Date(now)));
+  return month === 12;
+}
+
+// Kayak sezonu yıl dönümüne yayılır: 2027 yılbaşı dönemi → "2026/27".
+export function seasonLabel(year) {
+  return `${year - 1}/${String(year).slice(2)}`;
+}

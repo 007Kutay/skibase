@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS, PRIORITIES, rankResorts, shortName } from './resortModel.js';
-import { SeasonIcon, WeatherSource } from './ui.jsx';
+import { SeasonIcon, WeatherSource, ResortImage } from './ui.jsx';
 import { useI18n } from './i18n.js';
 import EquipmentGuide from './EquipmentGuide.jsx';
 const SPORTS=[{id:'ski'},{id:'snowboard'}];
@@ -32,7 +32,7 @@ export default function SkiMatch({resorts,entries,onSelect,seasonIcon}){
     <header className="page-heading"><h1>SkiMatch<SeasonIcon icon={seasonIcon}/></h1><p>{t('match.subtitle')}</p></header>
     <div className="match-layout">
       <form className="match-form plain-section" onSubmit={event=>{event.preventDefault();setSubmitted({...profile});}}>
-        <h2>{t('match.profile')}</h2>
+        <h2>{t(profile.sport==='snowboard'?'match.profileBoard':'match.profile')}</h2>
         <Choices label={t('match.level')} name="level" prefix="level" options={LEVELS} value={profile.level} change={update('level')}/>
         <Choices label={t('match.sport')} name="sport" prefix="sport" options={SPORTS} value={profile.sport} change={update('sport')}/>
         <Choices label={t('match.priority')} name="priority" prefix="priority" options={PRIORITIES} value={profile.priority} change={update('priority')}/>
@@ -44,7 +44,7 @@ export default function SkiMatch({resorts,entries,onSelect,seasonIcon}){
           <h2 ref={resultsRef} tabIndex={-1} className="results-heading">{t('match.results')}</h2>
           <p className="muted small">{submitted.priority==='snow'&&!match.snowUsed?t('match.noSnow'):t('match.basis')} {t('match.sportNote')}</p>
           <ol className="match-list">{match.results.map(({resort,reasons})=><li key={resort.id}>
-            <img src={'/resorts/'+resort.id+'.webp'} alt="" loading="lazy" width="100" height="70"/>
+            <ResortImage resort={resort} width={100} height={70}/>
             <div><h3>{shortName(resort)} <span>{resort.city}</span></h3><p>{reasons.join(' · ')}</p><WeatherSource entry={entries[resort.id]}/></div>
             <button className="text-link" onClick={()=>onSelect(resort)}>{t('match.detail')}</button>
           </li>)}</ol>

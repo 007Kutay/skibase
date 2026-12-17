@@ -20,14 +20,16 @@ test('MGM missing measurements and unknown observation time are not fabricated',
   assert.equal(result.data.liftWarning,false);
   assert.equal(result.data.forecast[0].minTemp,'—');
 });
-test('fallback has no snow measurements and labels model forecast', async t => {
+test('fallback labels model forecast; model snow depth is converted to cm and marked as model', async t => {
   t.mock.method(globalThis, 'fetch', async url => String(url).startsWith('https://api.open-meteo.com')
-    ? json({current:{temperature_2m:0, wind_speed_10m:42, weather_code:0,time:'2026-12-16T14:30'}, utc_offset_seconds:10800})
+    ? json({current:{temperature_2m:0, wind_speed_10m:42, weather_code:0, snow_depth:0.655, time:'2026-12-16T14:30'}, daily:{time:['2026-12-16','2026-12-17'],weather_code:[71,71],temperature_2m_max:[0,1],temperature_2m_min:[-5,-4],snowfall_sum:[2,3.5]}, utc_offset_seconds:10800})
     : new Response('',{status:503}));
   const result = await getWeatherData(1,2,3,4);
   assert.equal(result.success,true);
   assert.equal(result.data.temperature,'0.0');
-  assert.equal(result.data.snowDepth,null);
+  assert.equal(result.data.snowDepth,66);
+  assert.equal(result.data.snowSource,'Open-Meteo');
+  assert.equal(result.data.forecast[0].snowfall,3.5);
   assert.equal(result.data.lastUpdated,'2026-12-16T11:30:00.000Z');
   assert.equal(result.data.liftWarning,true);
   assert.equal(result.data.forecastSource,'Open-Meteo');
@@ -105,4 +107,17 @@ test('a refresh keeps on-screen MGM data until the station answers, and falls ba
   await run;
   assert.deepEqual(updates.find(([id]) => id === 'a'), ['a', 'MGM İstasyon']);
   assert.deepEqual(updates.filter(([id]) => id === 'b'), [['b', 'Open-Meteo (Model)']], 'failed station falls back to the model once');
+});
+
+test('an outdated MGM forecast (e.g. from 2017) is ignored in favour of the model forecast', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    const u = String(url);
+    if (u.includes('sondurumlar')) return json([{sicaklik:1.3, ruzgarHiz:0.7, karYukseklik:60, hadiseKodu:'A', veriZamani:new Date().toISOString()}]);
+    if (u.includes('tahminler')) return json([{tarihGun1:'2017-08-17T00:00:00.000Z', enDusukGun1:12, enYuksekGun1:25, hadiseGun1:'A'}]);
+    return json({current:{temperature_2m:0, wind_speed_10m:5, weather_code:0, time:'2026-12-17T18:30'}, daily:{time:['2026-12-17','2026-12-18'],weather_code:[0,71],temperature_2m_max:[2,1],temperature_2m_min:[-4,-5],snowfall_sum:[0,2]}, utc_offset_seconds:10800});
+  });
+  const result = await getWeatherData(40.6, 30.1, 1320, 17630);
+  assert.equal(result.data.snowDepth, 60);
+  assert.equal(result.data.forecastSource, 'Open-Meteo');
+  assert.equal(result.data.forecast[0].date, '2026-12-18');
 });
