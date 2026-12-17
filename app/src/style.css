@@ -385,7 +385,8 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .resort-thumb,.match-list img,.match-list .photo-placeholder,.resort-thumb .photo-placeholder { border-radius:var(--radius-sm); overflow:hidden; }
 .detail-photo img,.detail-photo .photo-placeholder,.map-panel { border-radius:var(--radius-lg); overflow:hidden; }
 .warning-text { border-left:0; border-radius:var(--radius-sm); }
-.rent-buy { border-radius:var(--radius-md); background:var(--paper); }
+.rent-calc,.rent-buy { border-radius:var(--radius-md); background:var(--paper); }
+.buy-input input { border-radius:var(--radius-sm); }
 .rent-buy-result div { border-radius:var(--radius-sm); }
 .season-banner .season-inner { gap:18px; }
 .detail-lead { border-top:0; padding-top:4px; }
