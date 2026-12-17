@@ -1,7 +1,7 @@
 // MGM servisine sunucu tarafı aracı. Tarayıcı MGM'yi doğrudan çağıramaz (CORS), bu yüzden
 // istek buradan geçer. vercel.json: /api-mgm/:path* → /api/mgm?path=:path*
-// Yalnızca MGM'nin herkese açık iki web servisine izin verilir.
-const ALLOWED = new Set(['web/sondurumlar', 'web/tahminler/gunluk']);
+// Yalnızca MGM'nin herkese açık birkaç web servisine izin verilir.
+const ALLOWED = new Set(['web/sondurumlar', 'web/tahminler/gunluk', 'web/merkezler', 'web/istasyonlar/ilAdDetay']);
 
 export default async function handler(req, res) {
   const raw = Array.isArray(req.query.path) ? req.query.path.join('/') : String(req.query.path || '');
