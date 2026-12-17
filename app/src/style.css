@@ -328,3 +328,26 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .season-close { position:absolute;top:8px;right:8px; }
   .season-snow { display:none; }
 }
+
+/* SKB-111: fotoğrafı olmayan merkez, örnek fiyat etiketi, kirala/al hesabı */
+.photo-placeholder { display:flex; align-items:center; justify-content:center; width:100%; background:var(--ice); border:1px solid var(--line); font-size:1.8rem; }
+.detail-photo .photo-placeholder { font-size:4rem; }
+.sample-tag { display:inline-block; margin-left:.4rem; padding:0 .4rem; border:1px solid var(--line); border-radius:999px; font-size:.7rem; font-weight:600; color:var(--muted); vertical-align:middle; text-transform:lowercase; }
+.snowfall { color:var(--muted); white-space:nowrap; }
+.rent-buy { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); background:var(--paper); }
+.rent-buy h3 { margin:0 0 .75rem; }
+.rent-buy-controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:.75rem; }
+.segmented { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+.segmented button { padding:.35rem .9rem; background:transparent; border:0; font:inherit; font-size:.85rem; cursor:pointer; color:var(--ink); }
+.segmented button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.segmented button:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+.days-control { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem; flex:1; min-width:12rem; }
+.days-control input { accent-color:var(--ink); width:100%; }
+.rent-buy-result { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:0 0 .5rem; }
+.rent-buy-result div { padding:.6rem .75rem; border:1px solid var(--line); }
+.rent-buy-result dt { font-size:.75rem; color:var(--muted); }
+.rent-buy-result dd { margin:.15rem 0 0; font-weight:700; font-size:1.1rem; }
+.rent-buy-result .is-best { border-color:var(--ink); background:var(--selection); }
+.rent-buy-verdict { font-weight:600; margin:.25rem 0; }
+@media (max-width:480px){ .rent-buy-result { grid-template-columns:1fr; } }
+.metric-note { display:block; font-size:.75rem; font-weight:400; color:var(--muted); }
