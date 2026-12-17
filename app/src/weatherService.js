@@ -123,6 +123,10 @@ async function fetchMgmForecast(istNo) {
     if (!Array.isArray(data) || data.length === 0) return null;
 
     const item = data[0];
+    // Bazı istasyonların tahmin kaydı yıllardır güncellenmemiş (ör. Kartepe: 2017).
+    // İlk tahmin günü dünden eskiyse MGM tahmini yok sayılır, Open-Meteo tahmini kullanılır.
+    const firstDay = Date.parse(item?.tarihGun1);
+    if (!Number.isFinite(firstDay) || firstDay < Date.now() - 2 * 24 * 60 * 60 * 1000) return null;
     const forecast = [];
 
     for (let i = 1; i <= 5; i++) {
@@ -156,7 +160,7 @@ async function fetchMgmForecast(istNo) {
  */
 async function fetchOpenMeteoFallback(lat, lon, elevation) {
   const elevationParam = elevation ? `&elevation=${elevation}` : '';
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}${elevationParam}&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}${elevationParam}&current=temperature_2m,wind_speed_10m,weather_code,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=auto`;
   
   const res = await request(url);
   if (!res.ok) throw new Error(`Open-Meteo fallback hatası: ${res.status}`);
@@ -184,21 +188,26 @@ function parseOpenMeteo(data) {
         minTemp: forecastTemp(daily.temperature_2m_min?.[i]),
         maxTemp: forecastTemp(daily.temperature_2m_max?.[i]),
         hadiseCode: wCode == null ? '' : String(wCode),
-        description: wmoWeatherCodes[wCode] || 'Bilinmiyor'
+        description: wmoWeatherCodes[wCode] || 'Bilinmiyor',
+        snowfall: nonnegative(daily.snowfall_sum?.[i])
       });
     }
   }
 
+  // MGM servisi Vercel'den ulaşılamadığı için kar kalınlığı Open-Meteo modelinden alınır.
+  // Bu bir ölçüm değil, model tahminidir; ekranda ve sıralamada "model" olarak ayrı tutulur.
+  const snowMeters = nonnegative(current.snow_depth);
+  const snowDepth = snowMeters == null ? null : Math.round(snowMeters * 100);
   return {
     temperature: formatMeasurement(readNumber(current.temperature_2m)),
     windSpeed: formatMeasurement(windSpeed),
     weatherDescription: wmoWeatherCodes[current.weather_code] || 'Bilinmeyen Hava Durumu',
-    snowDepth: null,
-    snowDepthText: 'Veri yok',
+    snowDepth,
+    snowDepthText: snowDepth == null ? 'Veri yok' : `${snowDepth} cm`,
     humidity: null,
     dataSource: 'Open-Meteo (Model)',
     forecastSource: 'Open-Meteo',
-    snowSource: null,
+    snowSource: snowDepth == null ? null : 'Open-Meteo',
     weatherCode: current.weather_code,
     forecast: fallbackForecast,
     liftWarning: windSpeed != null && windSpeed > 40,
@@ -295,8 +304,8 @@ export async function getOpenMeteoBatch(resorts) {
     latitude: resorts.map(r => r.lat).join(','),
     longitude: resorts.map(r => r.lon).join(','),
     elevation: resorts.map(r => r.elevation).join(','),
-    current: 'temperature_2m,wind_speed_10m,weather_code',
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+    current: 'temperature_2m,wind_speed_10m,weather_code,snow_depth',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum',
     timezone: 'Europe/Istanbul',
     forecast_days: '6',
   });

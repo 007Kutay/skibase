@@ -6,8 +6,9 @@ README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 ## Hava verisi
 
-- **Kaynaklar:** Open-Meteo dört merkezi tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
+- **Kaynaklar:** Open-Meteo bütün merkezleri tek bir çoklu konum isteğinde döndürür ([belge](https://open-meteo.com/en/docs)). MGM istasyon isteği her merkez için ayrı gider. Model verisi MGM'yi beklemeden ekrana gelir. MGM yanıt verirse istasyon ölçümü modelin yerine geçer.
 - **Yenileme:** Veriler sekme oturumunda en fazla bir saat saklanır ve 10 dakikada bir yenilenir. Ekranda MGM verisi varsa yenileme sırasında model verisi onun üstüne yazılmaz. Yeni MGM isteği başarısız olursa model verisine geçilir.
+- **Kar kalınlığı:** Open-Meteo `snow_depth` (model, metre → cm) "Model tahmini" olarak gösterilir. Yalnızca MGM istasyonunda ölçüm yoksa kullanılır. 17.12.2026'ya kadar MGM aracı (`[...path].js`) Vercel'de yalnızca tek parçalı adresleri yakalayıp 404 verdiği için canlıda hiç MGM verisi görünmüyordu; artık izin listeli tek bir `api/mgm.js` var. İlk günü iki günden eski MGM tahmini (Kartepe istasyonununki 2017'den) yok sayılır.
 - **Kar ölçümünün geçerliliği** (`resortModel.js`, `snowReading`):
   - Kaynak MGM olmalı.
   - Zaman damgasında saat dilimi bulunmalı.
@@ -20,7 +21,7 @@ README'de kısa tutulan konuların ayrıntısı. Güncelleme: 16.12.2026.
 
 - **Seviyeye uygun pistler:** Seviyene karşılık gelen pist renginin referans payı kullanılır.
 - **Uzun pist ağı:** %40 seviye payı, %60 göreli pist uzunluğu.
-- **Bol kar:** %40 seviye payı, %60 göreli kar kalınlığı. Yalnızca dört merkezin hepsinde geçerli MGM ölçümü varsa uygulanır; yoksa sıralama sadece seviyeye göre yapılır ve bu ekranda yazar.
+- **Bol kar:** %40 seviye payı, %60 göreli kar kalınlığı. Yalnızca bütün merkezlerde güncel ve aynı türden kar verisi varsa (hepsi MGM ya da hepsi model) uygulanır; yoksa sıralama sadece seviyeye göre yapılır ve bu ekranda yazar.
 - **Eşit puan:** Eşit puanlı merkezlerde gerekçeye "Aynı puanda başka merkez var" eklenir.
 
 Spor türü sıralamayı değil ekipman önerisini değiştirir. Ağırlıklar MVP için seçilmiş basit kurallardır; bir güvenlik ya da uygunluk puanı değildir.
@@ -49,6 +50,10 @@ Her ürünün numarası, teknik özellikleri ve kaynak bağlantısı vardır. So
 - Bant kapatılabilir ve tarayıcı oturumu boyunca kapalı kalır (`sessionStorage`).
 - Kar yağışı süs amaçlıdır (`aria-hidden`); cihaz hareket azaltma istediğinde durur, küçük ekranlarda gizlenir.
 
+## Kiralama fiyatları
+
+`app/src/rentalPrices.js` her merkez ve kalem için günlük fiyat aralığı tutar. Her aralığın iki ucu da bir kiralama dükkânının ya da yerel basının yayımladığı fiyattır (kaynaklar dosyada ve uygulamada). Fiyatı yayımlanmamış kalem `null`dır, "fiyat bulunamadı" diye gösterilir ve toplama eklenmez. Satın alma fiyatı saklanmaz: kullanıcı mağazadaki fiyatı yazar, uygulama almanın kiralamanın kaçıncı günleri arasında kâra geçtiğini hesaplar. Son araştırma: 17.12.2026.
+
 ## Geri bildirim
 
 Form yalnızca konu, isteğe bağlı puan ve mesajı Web3Forms'a gönderir. Ad, e-posta, IP ya da cihaz bilgisi eklenmez. Başarı mesajı yalnızca Web3Forms `success: true` döndürünce gösterilir. Anahtar boşsa form "henüz bağlanmadı" der ve gönderimi engeller.
@@ -73,6 +78,8 @@ Merkez fotoğrafları Wikimedia Commons'tan alındı. Küçültülüp WebP'ye ç
 | Erciyes | Hmyr2021 | CC BY-SA 4.0 | 2018 |
 | Palandöken | Zeynel Cebeci | CC BY-SA 4.0 | 2015 |
 | Kartalkaya | Ozge Utan | CC BY 2.0 | 2011 |
+| Sarıkamış | Gürsoy Solmaz | CC BY-SA 4.0 | 2020 |
+| Kartepe | Kocaeligönüllüsü | CC BY-SA 4.0 | 2011 |
 
 Kaynak sayfaları uygulamada ve [tasarım rehberinde](../planlama/AI_SLOP_TASARIM_REHBERI.md) listelidir.
 

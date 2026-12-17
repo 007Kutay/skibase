@@ -6,8 +6,9 @@ The details behind the short sections of the README. Last updated: 16 December 2
 
 ## Weather data
 
-- **Sources:** Open-Meteo returns all four resorts in a single multi-location request ([docs](https://open-meteo.com/en/docs)). The MGM (Turkish State Meteorological Service) station request is made separately for each resort. Model data is shown without waiting for MGM. If MGM responds, the station reading replaces the model value.
+- **Sources:** Open-Meteo returns all resorts in a single multi-location request ([docs](https://open-meteo.com/en/docs)). The MGM (Turkish State Meteorological Service) station request is made separately for each resort. Model data is shown without waiting for MGM. If MGM responds, the station reading replaces the model value.
 - **Refresh:** Data is cached in the tab session for at most one hour and refreshed every 10 minutes. If MGM data is already on screen, a refresh does not overwrite it with model data. If the new MGM request fails, the app falls back to model data.
+- **Snow depth:** Open-Meteo `snow_depth` (model, metres → cm) is shown as "Model estimate". It is used only when the MGM station has no reading. Until 17 December 2026 the MGM proxy (`[...path].js`) matched only one path segment on Vercel and returned 404, so production never showed MGM data; it is now a single `api/mgm.js` with an allow-list of MGM paths. An MGM daily forecast whose first day is more than two days old (the Kartepe station's dates from 2017) is ignored.
 - **Snow reading validity** (`resortModel.js`, `snowReading`):
   - The source must be MGM.
   - The timestamp must include a time zone.
@@ -20,7 +21,7 @@ The details behind the short sections of the README. Last updated: 16 December 2
 
 - **Pistes for my level:** Uses the reference share of the piste colour that matches your level.
 - **Long piste network:** 40% level share, 60% relative piste length.
-- **Lots of snow:** 40% level share, 60% relative snow depth. Applied only when all four resorts have a valid MGM reading; otherwise the ranking uses level only and the screen says so.
+- **Lots of snow:** 40% level share, 60% relative snow depth. Applied only when every resort has current snow data of the same kind (all MGM readings or all model estimates); otherwise the ranking uses level only and the screen says so.
 - **Ties:** Resorts with the same score get "Another resort has the same score" added to their reason.
 
 The sport changes the gear suggestions, not the ranking. The weights are simple rules chosen for the MVP; they are not a safety or suitability score.
@@ -49,6 +50,10 @@ Every product has its product number, specifications and source link, in Turkish
 - The banner can be closed; it stays closed for the browser session (`sessionStorage`).
 - The falling snow is decorative (`aria-hidden`). It stops when the device asks for reduced motion and is hidden on small screens.
 
+## Rental prices
+
+`app/src/rentalPrices.js` holds a daily price range per resort and item. Both ends of every range are prices published by a rental shop or in local news (sources are listed in the file and in the app). Items with no published price are `null`, shown as "no price found" and left out of the total. Buying prices are not stored: the user types the price from the shop, and the app works out between which rental days buying pays off. Last researched: 17 December 2026.
+
 ## Feedback
 
 The form sends only the topic, an optional rating and the message to Web3Forms. No name, e-mail, IP or device data is added. The success message appears only when Web3Forms returns `success: true`. If the access key is empty, the form says it is "not connected yet" and blocks sending.
@@ -73,6 +78,8 @@ Resort photos come from Wikimedia Commons. They were resized and converted to We
 | Erciyes | Hmyr2021 | CC BY-SA 4.0 | 2018 |
 | Palandöken | Zeynel Cebeci | CC BY-SA 4.0 | 2015 |
 | Kartalkaya | Ozge Utan | CC BY 2.0 | 2011 |
+| Sarıkamış | Gürsoy Solmaz | CC BY-SA 4.0 | 2020 |
+| Kartepe | Kocaeligönüllüsü | CC BY-SA 4.0 | 2011 |
 
 Source pages are listed in the app and in the [design guide](../planlama/AI_SLOP_TASARIM_REHBERI.md) (Turkish).
 

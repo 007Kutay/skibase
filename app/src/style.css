@@ -145,7 +145,7 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .detail-metrics dt { font-size:12px;color:var(--muted); }
 .detail-metrics dd { margin:4px 0 0;font-weight:750;font-size:17px;font-variant-numeric:tabular-nums; }
 .detail-photo { margin:0;align-self:start; }
-.detail-photo img { width:100%;height:clamp(210px,27vw,360px);object-fit:cover; }
+.detail-photo img,.detail-photo .photo-placeholder { width:100%;height:clamp(210px,27vw,360px);object-fit:cover; }
 .detail-photo figcaption { margin-top:8px;font-size:11px;color:var(--muted); }
 .detail-photo strong { font-size:12px;color:var(--ink); }
 .forecast-table { border-collapse:collapse;width:100%;margin-top:7px;font-size:13px; }
@@ -180,7 +180,7 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .match-list { list-style:none;margin:20px 0 28px;padding:0; }
 .match-list li { display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:13px 0; }
 .match-list li:last-child { border-bottom:1px solid var(--line); }
-.match-list img { width:90px;height:65px;object-fit:cover;flex:none; }
+.match-list img,.match-list .photo-placeholder { width:90px;height:65px;object-fit:cover;flex:none; }
 .match-list li>div { flex:1;min-width:0; }
 .match-list h3 span { color:var(--muted);font-weight:450;font-size:12px;margin-left:7px; }
 .match-list p { font-size:13px;margin:4px 0; }
@@ -247,10 +247,10 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .report-footnote { font-size:11px; }
   .detail-lead,.detail-lower,.match-layout { grid-template-columns:1fr;gap:22px; }
   .detail-photo { grid-row:1; }
-  .detail-photo img { height:210px; }
+  .detail-photo img,.detail-photo .photo-placeholder { height:210px; }
   .detail-lower { margin-top:24px; }
   .detail-metrics dd { font-size:15px; }
-  .match-list img { width:61px;height:55px; }
+  .match-list img,.match-list .photo-placeholder { width:61px;height:55px; }
   .match-list li { gap:9px; }
   .match-list h3 span { display:block;margin:2px 0 0; }
   .match-list .text-link { white-space:nowrap; }
@@ -327,4 +327,72 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .season-cta { order:3;flex:1; }
   .season-close { position:absolute;top:8px;right:8px; }
   .season-snow { display:none; }
+}
+
+/* SKB-111: fotoğrafı olmayan merkez, örnek fiyat etiketi, kirala/al hesabı */
+.photo-placeholder { display:flex; align-items:center; justify-content:center; box-sizing:border-box; background:var(--ice); border:1px solid var(--line); font-size:1.6rem; flex:none; }
+.resort-thumb .photo-placeholder { width:100%; height:100%; border:0; }
+.detail-photo .photo-placeholder { font-size:4rem; }
+.sample-tag { display:inline-block; margin-left:.4rem; padding:0 .4rem; border:1px solid var(--line); border-radius:999px; font-size:.7rem; font-weight:600; color:var(--muted); vertical-align:middle; text-transform:lowercase; }
+.snowfall { color:var(--muted); white-space:nowrap; }
+.rent-calc,.rent-buy { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); background:var(--paper); }
+.rent-calc h3,.rent-buy h3 { margin:0 0 .4rem; }
+.rent-group { border:0; margin:.75rem 0 0; padding:0; min-width:0; }
+.rent-group legend { font-weight:750; font-size:13px; padding:0 0 4px; }
+.rent-option { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; min-height:40px; padding:4px 0; border-bottom:1px solid var(--line); cursor:pointer; font-size:14px; }
+.rent-option.is-included { color:var(--muted); cursor:default; }
+.rent-option small { color:var(--muted); }
+.rent-price { font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); white-space:nowrap; }
+.buy-control { display:flex; flex-direction:column; gap:6px; margin:.9rem 0 .25rem; font-size:13px; }
+.buy-input { display:flex; align-items:center; gap:6px; }
+.buy-input input { width:10rem; min-height:40px; padding:8px 10px; border:1px solid #acbdbf; border-radius:3px; font:inherit; }
+.rent-sources { font-size:12px; margin-top:.4rem; }
+.rent-sources ul { margin:.4rem 0 0; padding-left:1.1rem; }
+.rent-sources a { text-decoration:underline; }
+.rent-calc .days-control { margin-top:.9rem; }
+.rent-buy-controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:.75rem; }
+.segmented { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+.segmented button { padding:.35rem .9rem; background:transparent; border:0; font:inherit; font-size:.85rem; cursor:pointer; color:var(--ink); }
+.segmented button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.segmented button:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+.days-control { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem; flex:1; min-width:12rem; }
+.days-control input { accent-color:var(--ink); width:100%; }
+.rent-buy-result { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:0 0 .5rem; }
+.rent-buy-result div { padding:.6rem .75rem; border:1px solid var(--line); }
+.rent-buy-result dt { font-size:.75rem; color:var(--muted); }
+.rent-buy-result dd { margin:.15rem 0 0; font-weight:700; font-size:1.1rem; }
+.rent-buy-result .is-best { border-color:var(--ink); background:var(--selection); }
+.rent-buy-verdict { font-weight:600; margin:.25rem 0; }
+@media (max-width:480px){ .rent-buy-result { grid-template-columns:1fr; } }
+.metric-note { display:block; font-size:.75rem; font-weight:400; color:var(--muted); }
+
+/* ===== SKB-112 DENEME: yuvarlatılmış köşeler / kart düzeni =====
+   Kalın üst çizgiler yerine yumuşak gölgeli kartlar. Geri almak için bu bloğu silmek yeterli. */
+:root { --radius-lg:16px; --radius-md:12px; --radius-sm:10px; --card-shadow:0 1px 2px rgb(16 34 46 / .05), 0 4px 14px rgb(16 34 46 / .06); }
+.report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar {
+  border-top:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--card-shadow);
+}
+.report-table { overflow:hidden; }
+.report-sidebar { padding:4px 18px 8px; align-self:start; }
+.side-section:last-child { border-bottom:0; }
+.match-callout { border-left:0; padding:14px 15px; margin:14px 0 4px; background:var(--selection); border-radius:var(--radius-md); }
+.comparison-section { padding:0 18px 18px; }
+.plain-section,.match-result,.feedback-form { padding:20px 22px; }
+.equipment-guide { padding:0 22px 10px; }
+.report-row.is-selected { box-shadow:inset 4px 0 0 var(--accent); }
+.table-scroll { border-radius:var(--radius-md); }
+.action-button,.primary-action,.season-cta,.sort-control select,.form-input { border-radius:var(--radius-sm); }
+.resort-thumb,.match-list img,.match-list .photo-placeholder,.resort-thumb .photo-placeholder { border-radius:var(--radius-sm); overflow:hidden; }
+.detail-photo img,.detail-photo .photo-placeholder,.map-panel { border-radius:var(--radius-lg); overflow:hidden; }
+.warning-text { border-left:0; border-radius:var(--radius-sm); }
+.rent-calc,.rent-buy { border-radius:var(--radius-md); background:var(--paper); }
+.buy-input input { border-radius:var(--radius-sm); }
+.rent-buy-result div { border-radius:var(--radius-sm); }
+.season-banner .season-inner { gap:18px; }
+.detail-lead { border-top:0; padding-top:4px; }
+.detail-conditions { background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--card-shadow); padding:20px 22px; }
+@media (max-width:640px){
+  .report-sidebar,.plain-section,.match-result,.feedback-form,.detail-conditions { padding-left:16px; padding-right:16px; }
+  .equipment-guide,.comparison-section { padding-left:14px; padding-right:14px; }
+  .report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar,.detail-conditions { border-radius:var(--radius-md); }
 }

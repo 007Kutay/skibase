@@ -10,7 +10,8 @@ const entry = depth => ({ data: { snowDepth: depth, snowSource: 'MGM', lastUpdat
 test('level and distance rank using the shared reference data', () => {
   assert.equal(rankResorts(resorts, profile).results[0].resort.id, 'uludag');
   assert.equal(rankResorts(resorts, {...profile, priority: 'distance'}).results[0].resort.id, 'erciyes');
-  assert.equal(rankResorts(resorts, profile).results.length, 4);
+  assert.equal(rankResorts(resorts, profile).results.length, resorts.length);
+  assert.ok(resorts.length >= 6);
 });
 test('snow is used only when every resort has comparable recent measurements', () => {
   const entries = Object.fromEntries(resorts.map((r,i) => [r.id, entry(i === 3 ? 100 : 0)]));
@@ -22,14 +23,15 @@ test('snow is used only when every resort has comparable recent measurements', (
   assert.equal(missing.snowUsed, false);
   assert.equal(missing.results[0].resort.id, 'uludag');
 });
-test('zero depth is valid; errors, stale, model and timezone-ambiguous readings are not', () => {
+test('zero depth and model estimates are valid; errors, stale and timezone-ambiguous readings are not', () => {
   assert.equal(observedSnow(entry(0), now), 0);
   assert.equal(observedSnow(entry(null), now), null);
   assert.equal(observedSnow({...entry(10), error:'offline'}, now), null);
   assert.equal(observedSnow({...entry(10), loading:true}, now), null);
   assert.equal(observedSnow({data:{...entry(10).data, lastUpdated:'2026-12-13T00:00:00Z'}}, now), null);
   assert.equal(observedSnow({data:{...entry(10).data, lastUpdated:'2026-12-16T11:30:00'}}, now), null);
-  assert.equal(observedSnow({data:{...entry(10).data, snowSource:'Open-Meteo'}}, now), null);
+  assert.equal(observedSnow({data:{...entry(10).data, snowSource:'Open-Meteo'}}, now), 10);
+  assert.equal(observedSnow({data:{...entry(10).data, snowSource:'bilinmeyen'}}, now), null);
 });
 test('observation timestamp boundaries are inclusive and timezone-independent', () => {
   const timestamped = time => ({ data: { ...entry(10).data, lastUpdated: time } });
@@ -63,19 +65,20 @@ test('Explore snow sort puts fresh readings (including zero) before invalid read
     negative: entry(-1),
   };
   assert.deepEqual(sortedResorts(list, entries, 'snowDepth', now).map(r => r.id),
-    ['fresh', 'zero', 'failed', 'old', 'future', 'ambiguous', 'model', 'negative', 'missing']);
+    ['model', 'fresh', 'zero', 'failed', 'old', 'future', 'ambiguous', 'negative', 'missing']);
   assert.deepEqual(sortedResorts(list, {}, 'snowDepth', now), list);
   assert.equal(list[0].id, 'failed'); // sorting never mutates the source list
 });
 test('snow detail and comparison expose the same unavailable reason, not fake zero', () => {
-  assert.deepEqual(snowReading(entry(0), now), {value:0, label:'MGM'});
+  assert.deepEqual(snowReading(entry(0), now), {value:0, label:'MGM', source:'mgm'});
+  assert.deepEqual(snowReading({data:{...entry(30).data, snowSource:'Open-Meteo'}}, now), {value:30, label:'Model tahmini', source:'model'});
   assert.deepEqual(snowReading(entry(null), now), {value:null, label:'Ölçüm yok'});
   for (const value of [Infinity, -1, NaN, '40']) {
     assert.deepEqual(snowReading(entry(value), now), {value:null, label:'Geçersiz ölçüm'});
   }
   assert.equal(snowReading({...entry(20), loading:true}, now).label, 'Yenileniyor');
   assert.equal(snowReading({...entry(20), error:'offline'}, now).label, 'Yenileme başarısız');
-  assert.equal(snowReading({data:{...entry(20).data, snowSource:'Open-Meteo'}}, now).label, 'Kaynak doğrulanmadı');
+  assert.equal(snowReading({data:{...entry(20).data, snowSource:'bilinmeyen'}}, now).label, 'Kaynak doğrulanmadı');
 });
 test('shared source text identifies each freshness failure and refresh state', () => {
   const station = (lastUpdated, state = {}) => ({ ...state, data: { dataSource:'MGM İstasyon', snowSource:'MGM', snowDepth:5, lastUpdated } });
@@ -124,7 +127,18 @@ test('equipment recommendations change with sport and level', () => {
   assert.notEqual(suggestEquipment(profile).main.id, suggestEquipment({...profile, level:'advanced'}).main.id);
 });
 test('screens keep showing a fresh MGM reading during refresh, ranking does not use it', () => {
-  assert.deepEqual(snowReading({...entry(20), loading:true}, now, {keepWhileLoading:true}), {value:20, label:'MGM · yenileniyor'});
+  assert.deepEqual(snowReading({...entry(20), loading:true}, now, {keepWhileLoading:true}), {value:20, label:'MGM · yenileniyor', source:'mgm'});
   assert.equal(observedSnow({...entry(20), loading:true}, now), null);
   assert.equal(snowReading({...entry(20), loading:true, data:{...entry(20).data, lastUpdated:'2026-12-10T10:00:00Z'}}, now, {keepWhileLoading:true}).value, null);
+});
+
+test('snow ranking uses model estimates only when every resort has the same kind of data', () => {
+  const model = depth => ({ data: { snowDepth: depth, snowSource: 'Open-Meteo', lastUpdated: '2026-12-16T11:30:00Z' } });
+  const entries = Object.fromEntries(resorts.map(r => [r.id, model(r.id === 'kartepe' ? 300 : 10)]));
+  const ranked = rankResorts(resorts, {...profile, priority:'snow'}, entries, now);
+  assert.equal(ranked.snowUsed, true);
+  assert.equal(ranked.results[0].resort.id, 'kartepe');
+  assert.ok(ranked.results[0].reasons.includes('Model kar tahmini: 300 cm'));
+  entries.uludag = entry(500);
+  assert.equal(rankResorts(resorts, {...profile, priority:'snow'}, entries, now).snowUsed, false);
 });

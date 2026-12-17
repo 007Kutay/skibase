@@ -3,7 +3,7 @@ import useResortWeather from './useResortWeather.js';
 import Explore from './Explore.jsx';
 import resortsData from './resorts.json';
 import { LANGS, useI18n } from './i18n.js';
-import { newYearSeason } from './season.js';
+import { beforeNewYear, newYearSeason, seasonLabel } from './season.js';
 const ResortDetail = lazy(() => import('./ResortDetail.jsx'));
 const SkiMatch = lazy(() => import('./SkiMatch.jsx'));
 const Feedback = lazy(() => import('./Feedback.jsx'));
@@ -11,7 +11,7 @@ const Feedback = lazy(() => import('./Feedback.jsx'));
 const NAV_ITEMS = ['explore', 'match', 'feedback'].map(id => ({ id }));
 // Sayfa başlıklarına dönem boyunca eklenen süs simgeleri (dekoratif, aria-hidden).
 export const SEASON_ICONS = { explore: '❄️', match: '🎿', feedback: '💌', detail: '🏔️' };
-// Personel paneli henüz işlevsel değil; rota korunur ama ana menüde yer almaz.
+// Personel paneli henüz işlevsel değil; rota korunur ama hiçbir menüden bağlantı verilmez.
 const ROUTES = [...NAV_ITEMS.map(item => item.id), 'staff'];
 function PageLoading() { const { t } = useI18n(); return <p className="page-loading" role="status">{t('page.loading')}</p>; }
 
@@ -23,6 +23,7 @@ function LanguageSwitch() {
 }
 
 function SeasonBanner({ year, onMatch }) {
+  const soon = beforeNewYear();
   const { t } = useI18n();
   const [open, setOpen] = useState(() => { try { return sessionStorage.getItem('skibase-season-closed') !== String(year); } catch { return true; } });
   if (!open) return null;
@@ -32,8 +33,8 @@ function SeasonBanner({ year, onMatch }) {
     <div className="season-inner">
       <p className="season-emoji" aria-hidden="true">🎄🎿✨</p>
       <div className="season-text">
-        <h2 id="season-title">{t('season.title')} <span aria-hidden="true">🎉</span></h2>
-        <p>{t('season.body', { year })}</p>
+        <h2 id="season-title">{t(soon ? 'season.titleSoon' : 'season.title', { year })} <span aria-hidden="true">{soon ? '⛄' : '🎉'}</span></h2>
+        <p>{t(soon ? 'season.bodySoon' : 'season.body', { year, season: seasonLabel(year) })}</p>
       </div>
       <button type="button" className="season-cta" onClick={onMatch}>{t('season.cta')} <span aria-hidden="true">→</span></button>
       <button type="button" className="season-close" onClick={close} aria-label={t('season.close')}>×</button>
@@ -101,6 +102,6 @@ export default function Dashboard() {
       </section>}
       {activeTab === 'detail' && <Suspense fallback={<PageLoading/>}><ResortDetail key={selectedResort.id} selectedResort={selectedResort} entry={entries[selectedResort.id]} refresh={refresh} loading={loading} onBack={()=>navigate('explore')} onMatch={()=>navigate('match')} seasonIcon={seasonYear && SEASON_ICONS.detail}/></Suspense>}
     </main>
-    <footer className="site-footer"><div><a href="#explore">SkiBase</a><span>{t('footer.tagline')}</span>{seasonYear && <span className="season-footer"><span aria-hidden="true">🎆</span> {t('season.footer', { year: seasonYear })}</span>}</div><nav className="footer-links" aria-label={t('nav.footer')}><a href="#feedback">{t('footer.feedback')}</a><a href="#staff">{t('footer.staff')}</a></nav></footer>
+    <footer className="site-footer"><div><a href="#explore">SkiBase</a><span>{t('footer.tagline')}</span>{seasonYear && <span className="season-footer"><span aria-hidden="true">🎆</span> {t('season.footer', { year: seasonYear })}</span>}</div><nav className="footer-links" aria-label={t('nav.footer')}><a href="#feedback">{t('footer.feedback')}</a></nav></footer>
   </div>;
 }
