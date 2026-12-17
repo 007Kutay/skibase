@@ -16,7 +16,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 
 ## ✨ Ne yapıyor
 
-- 🏔️ **Merkezler:** Altı merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. İki ya da daha fazla merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca beklenen kar yağışıyla 5 günlük tahmin, pist bilgisi, işletmecinin sayfalarına bağlantılar ve **kirala mı al mı** hesabı açılıyor.
+- 🏔️ **Merkezler:** Altı merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. İki ya da daha fazla merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca beklenen kar yağışıyla 5 günlük tahmin, pist bilgisi, işletmecinin sayfalarına bağlantılar ve kiralama hesabı açılıyor: gereken kalemleri işaretleyince günlük ve toplam fiyat aralığı çıkıyor; mağazadaki satın alma fiyatı girilirse almanın kaçıncı günden sonra kâra geçtiği hesaplanıyor.
 - 🎿 **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
 - 💌 **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
 - 🌍 **Türkçe / English:** Sağ üstteki TR/EN düğmesiyle bütün arayüz, hava durumu açıklamaları ve ekipman önerileri İngilizceye geçiyor. Seçim tarayıcıda hatırlanıyor; `?lang=en` bağlantısı doğrudan İngilizce açıyor.
@@ -29,7 +29,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 - **Hava:** Hava ve rüzgâr Open-Meteo modelinden geliyor. MGM istasyonuna ulaşılabildiğinde istasyon ölçümü kullanılıyor ve kaynak satırında "MGM İstasyon" yazıyor.
 - **Kar:** Kar kalınlığı her merkezdeki MGM istasyonundan geliyor (altı merkezin hepsinde istasyon var). İstasyonda ölçüm yoksa Open-Meteo model değeri gösteriliyor ve "Model tahmini" diye yazıyor. Ölçüm ve model aynı sıralamada karıştırılmıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz veri nedeniyle birlikte gösteriliyor.
 - **Pist bilgisi:** Pist uzunlukları ve zorluk oranları referans veri; işletmeci tarafından güncel olarak doğrulanmadı. Açık/kapalı pist ve lift durumu gösterilmiyor; işletmecinin sayfasına bağlantı veriliyor.
-- **Kiralama fiyatları:** Merkezler fiyat listelerini gönderene kadar kiralama fiyatları **örnek (sentetik) değerler** ve her yerde "örnek" etiketiyle gösteriliyor. Kirala/al hesabı bunlarla, set almanın kaçıncı günden sonra kâra geçtiğini gösteriyor.
+- **Kiralama fiyatları:** Her kalemin (kayak takımı, snowboard takımı, bot, kask, gözlük, mont, pantolon, eldiven) günlük fiyat aralığı yerel basından ve kiralama dükkânlarının kendi listelerinden alındı: 2026/27 sezonu, daha yenisi yoksa 2025/26. Kaynaklar her hesaplayıcının altında bağlantılı. Fiyatı yayımlanmamış kalem "fiyat bulunamadı" diye gösteriliyor ve toplama eklenmiyor; hiçbir fiyat tahmin değil.
 - **Ekipman:** Fiyat ve stok bilgisi kopyalanmıyor. Ürün fotoğrafı ve güncel fiyat Decathlon'un ürün sayfasında. SkiBase, Decathlon'un resmi aracı değil.
 
 ## 🛠️ Kurulum
