@@ -352,3 +352,33 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .rent-buy-verdict { font-weight:600; margin:.25rem 0; }
 @media (max-width:480px){ .rent-buy-result { grid-template-columns:1fr; } }
 .metric-note { display:block; font-size:.75rem; font-weight:400; color:var(--muted); }
+
+/* ===== SKB-112 DENEME: yuvarlatılmış köşeler / kart düzeni =====
+   Kalın üst çizgiler yerine yumuşak gölgeli kartlar. Geri almak için bu bloğu silmek yeterli. */
+:root { --radius-lg:16px; --radius-md:12px; --radius-sm:10px; --card-shadow:0 1px 2px rgb(16 34 46 / .05), 0 4px 14px rgb(16 34 46 / .06); }
+.report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar {
+  border-top:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--card-shadow);
+}
+.report-table { overflow:hidden; }
+.report-sidebar { padding:4px 18px 8px; align-self:start; }
+.side-section:last-child { border-bottom:0; }
+.match-callout { border-left:0; padding:14px 15px; margin:14px 0 4px; background:var(--selection); border-radius:var(--radius-md); }
+.comparison-section { padding:0 18px 18px; }
+.plain-section,.match-result,.feedback-form { padding:20px 22px; }
+.equipment-guide { padding:0 22px 10px; }
+.report-row.is-selected { box-shadow:inset 4px 0 0 var(--accent); }
+.table-scroll { border-radius:var(--radius-md); }
+.action-button,.primary-action,.season-cta,.sort-control select,.form-input { border-radius:var(--radius-sm); }
+.resort-thumb,.match-list img,.match-list .photo-placeholder,.resort-thumb .photo-placeholder { border-radius:var(--radius-sm); overflow:hidden; }
+.detail-photo img,.detail-photo .photo-placeholder,.map-panel { border-radius:var(--radius-lg); overflow:hidden; }
+.warning-text { border-left:0; border-radius:var(--radius-sm); }
+.rent-buy { border-radius:var(--radius-md); background:var(--paper); }
+.rent-buy-result div { border-radius:var(--radius-sm); }
+.season-banner .season-inner { gap:18px; }
+.detail-lead { border-top:0; padding-top:4px; }
+.detail-conditions { background:#fff; border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--card-shadow); padding:20px 22px; }
+@media (max-width:640px){
+  .report-sidebar,.plain-section,.match-result,.feedback-form,.detail-conditions { padding-left:16px; padding-right:16px; }
+  .equipment-guide,.comparison-section { padding-left:14px; padding-right:14px; }
+  .report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar,.detail-conditions { border-radius:var(--radius-md); }
+}
