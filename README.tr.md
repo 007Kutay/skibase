@@ -4,7 +4,7 @@
 
 **🎄 2027 sezonu sürümü · Mutlu yıllar! 🎆**
 
-Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve hangi ekipmanı seçeceğini bilmeme sorununu, Uludağ, Erciyes, Palandöken, Kartalkaya, Sarıkamış ve Kartepe'nin hava ve kar verisini kaynağı ve saatiyle gösterip seviyeye göre merkez ve ekipman önerisi vererek çözen web uygulaması.
+Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve hangi ekipmanı seçeceğini bilmeme sorununu, 25 ildeki 26 kayak merkezinin (Uludağ ve Erciyes'ten Ergan, Davraz ve Nemrut'a) hava ve kar verisini kaynağı ve saatiyle gösterip seviyeye göre merkez ve ekipman önerisi vererek çözen web uygulaması.
 
 **[🎿 SkiBase'i aç](https://skibase-cyan.vercel.app)** · [English version](https://skibase-cyan.vercel.app/?lang=en)
 
@@ -16,7 +16,7 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 
 ## ✨ Ne yapıyor
 
-- 🏔️ **Merkezler:** Altı merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. İki ya da daha fazla merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca beklenen kar yağışıyla 5 günlük tahmin, pist bilgisi, işletmecinin sayfalarına bağlantılar ve kiralama hesabı açılıyor: gereken kalemleri işaretleyince günlük ve toplam fiyat aralığı çıkıyor; mağazadaki satın alma fiyatı girilirse almanın kaçıncı günden sonra kâra geçtiği hesaplanıyor.
+- 🏔️ **Merkezler:** 26 merkezin sıcaklığını, kar kalınlığını ve rüzgârını yan yana gösteriyor; merkez ya da il adıyla aranabiliyor. Her satırda verinin nereden geldiği ve hangi saate ait olduğu yazıyor. İki ya da daha fazla merkez seçilip tabloda karşılaştırılabiliyor. Merkeze tıklayınca beklenen kar yağışıyla 5 günlük tahmin, pist bilgisi, işletmecinin sayfalarına bağlantılar ve kiralama hesabı açılıyor: gereken kalemleri işaretleyince günlük ve toplam fiyat aralığı çıkıyor; mağazadaki satın alma fiyatı girilirse almanın kaçıncı günden sonra kâra geçtiği hesaplanıyor.
 - 🎿 **SkiMatch:** Seviyeni (başlangıç, orta, ileri), sporunu (kayak, snowboard) ve önceliğini seçiyorsun. Merkezler buna göre sıralanıyor, her sıranın gerekçesi yazıyor. Altında Decathlon Türkiye kataloğundan seviyene uygun ekipman örnekleri ve ürün sayfalarının bağlantıları var.
 - 💌 **Geri bildirim:** Ad ya da e-posta istemeyen anonim form. Mesajlar Web3Forms üzerinden geliştiricinin e-postasına gidiyor.
 - 🌍 **Türkçe / English:** Sağ üstteki TR/EN düğmesiyle bütün arayüz, hava durumu açıklamaları ve ekipman önerileri İngilizceye geçiyor. Seçim tarayıcıda hatırlanıyor; `?lang=en` bağlantısı doğrudan İngilizce açıyor.
@@ -27,7 +27,8 @@ Kayağa gidecek kişiler için, hangi merkezin seviyesine uygun olduğunu ve han
 ## 🌨️ Veriyi nasıl ele alıyor
 
 - **Hava:** Hava ve rüzgâr Open-Meteo modelinden geliyor. MGM istasyonuna ulaşılabildiğinde istasyon ölçümü kullanılıyor ve kaynak satırında "MGM İstasyon" yazıyor.
-- **Kar:** Kar kalınlığı her merkezdeki MGM istasyonundan geliyor (altı merkezin hepsinde istasyon var). İstasyonda ölçüm yoksa Open-Meteo model değeri gösteriliyor ve "Model tahmini" diye yazıyor. Ölçüm ve model aynı sıralamada karıştırılmıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz veri nedeniyle birlikte gösteriliyor.
+- **Kar:** Kar kalınlığı her merkezdeki MGM istasyonundan geliyor (uygulamadaki her merkezde istasyon var; MGM 34 ilde kayak merkezi istasyonu listeliyor, uygulamada şu an kar ölçümü gönderenler yer alıyor). İstasyonda ölçüm yoksa Open-Meteo model değeri gösteriliyor ve "Model tahmini" diye yazıyor. Ölçüm ve model aynı sıralamada karıştırılmıyor. 24 saatten eski, ileri tarihli ya da saat dilimi belirsiz veri nedeniyle birlikte gösteriliyor.
+- **Kapsam:** 26 merkezin hepsinde hava ve kar canlı. Pist bilgisi, kiralama fiyatı ve fotoğraf altısı için araştırıldı (Uludağ, Erciyes, Palandöken, Kartalkaya, Sarıkamış, Kartepe); diğerlerinde "henüz eklenmedi" yazıyor ve SkiMatch yalnızca pist dağılımı bilinen merkezleri sıralıyor.
 - **Pist bilgisi:** Pist uzunlukları ve zorluk oranları referans veri; işletmeci tarafından güncel olarak doğrulanmadı. Açık/kapalı pist ve lift durumu gösterilmiyor; işletmecinin sayfasına bağlantı veriliyor.
 - **Kiralama fiyatları:** Her kalemin (kayak takımı, snowboard takımı, bot, kask, gözlük, mont, pantolon, eldiven) günlük fiyat aralığı yerel basından ve kiralama dükkânlarının kendi listelerinden alındı: 2026/27 sezonu, daha yenisi yoksa 2025/26. Kaynaklar her hesaplayıcının altında bağlantılı. Fiyatı yayımlanmamış kalem "fiyat bulunamadı" diye gösteriliyor ve toplama eklenmiyor; hiçbir fiyat tahmin değil.
 - **Ekipman:** Fiyat ve stok bilgisi kopyalanmıyor. Ürün fotoğrafı ve güncel fiyat Decathlon'un ürün sayfasında. SkiBase, Decathlon'un resmi aracı değil.

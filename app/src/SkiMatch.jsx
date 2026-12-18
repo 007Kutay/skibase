@@ -48,6 +48,7 @@ export default function SkiMatch({resorts,entries,onSelect,seasonIcon}){
             <div><h3>{shortName(resort)} <span>{resort.city}</span></h3><p>{reasons.join(' · ')}</p><WeatherSource entry={entries[resort.id]}/></div>
             <button className="text-link" onClick={()=>onSelect(resort)}>{t('match.detail')}</button>
           </li>)}</ol>
+          {match.unranked.length>0&&<p className="muted small unranked-note">{t('match.unranked',{count:match.unranked.length,names:match.unranked.map(shortName).join(', ')})}</p>}
           <EquipmentGuide profile={submitted}/>
           <p className="warning-text">{t('match.disclaimer')}</p>
         </>:<section className="match-explanation"><h2>{t('match.howTitle')}</h2><p>{t('match.how1')}</p><p>{t('match.how2')}</p></section>}

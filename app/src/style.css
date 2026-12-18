@@ -396,3 +396,15 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .equipment-guide,.comparison-section { padding-left:14px; padding-right:14px; }
   .report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar,.detail-conditions { border-radius:var(--radius-md); }
 }
+
+/* SKB-115: pist dağılımı bilinmeyen merkezler için not */
+.unranked-note { margin:10px 0 4px; }
+
+/* SKB-116: merkez arama kutusu */
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.report-toolbar { flex-wrap:wrap; }
+.search-control { flex:1; min-width:10rem; max-width:18rem; margin-left:auto; }
+.search-control input { width:100%; min-height:40px; padding:8px 12px; border:1px solid #acbdbf; border-radius:var(--radius-sm,3px); font:inherit; font-size:14px; background:#fff; }
+.search-control input:focus-visible { outline:2px solid var(--focus); outline-offset:1px; }
+.empty-search { padding:20px 18px; }
+@media (max-width:640px){ .search-control { order:3; max-width:none; flex-basis:100%; } }

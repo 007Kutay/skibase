@@ -11,6 +11,9 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
   const wind = t('unit.wind');
   const [selected,setSelected]=useState([]);
   const [sort,setSort]=useState('default');
+  const [query,setQuery]=useState('');
+  const norm=v=>v.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  const visible=sortedResorts(resorts,entries,sort,Date.now()).filter(r=>!query.trim()||norm(shortName(r)+' '+r.city).includes(norm(query.trim())));
   const comparisonRef=useRef(null);
   const now=Date.now();
   const toggle=id=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
@@ -22,10 +25,10 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
       return snow.value==null?snow.label:readMetric(snow.value,'cm')+' · '+snow.label;
     }],
     [t('m.wind'), (r,d)=>readMetric(d?.windSpeed,wind)],
-    [t('m.network'), r=>r.slopes.total_km+' km'],
-    [t('m.easy'),r=>percent(lang, r.slopes.green_blue_percent)],
-    [t('m.medium'),r=>percent(lang, r.slopes.red_percent)],
-    [t('m.hard'),r=>percent(lang, r.slopes.black_percent)],
+    [t('m.network'), r=>r.slopes?r.slopes.total_km+' km':'—'],
+    [t('m.easy'),r=>r.slopes?percent(lang, r.slopes.green_blue_percent):'—'],
+    [t('m.medium'),r=>r.slopes?percent(lang, r.slopes.red_percent):'—'],
+    [t('m.hard'),r=>r.slopes?percent(lang, r.slopes.black_percent):'—'],
     [t('m.status'),()=> t('m.notVerified')],
   ];
   return <div className="explore" aria-label={t('explore.label')}>
@@ -36,11 +39,13 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
     <div className="report-layout">
       <section className="report-table" aria-labelledby="report-title">
         <div className="report-toolbar">
-          <h2 id="report-title">{t('explore.resorts')} <span className="muted">· {resorts.length}</span></h2>
+          <h2 id="report-title">{t('explore.resorts')} <span className="muted">· {query.trim()?visible.length+' / '+resorts.length:resorts.length}</span></h2>
+          <label className="search-control"><span className="visually-hidden">{t('explore.search')}</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('explore.searchPh')}/></label>
           <label className="sort-control">{t('explore.sort')} <select value={sort} onChange={event=>setSort(event.target.value)}>{SORTS.map(id=><option key={id} value={id}>{t('sort.'+id)}</option>)}</select></label>
         </div>
         <div className="report-columns" aria-hidden="true"><span>{t('col.resort')}</span><span>{t('col.weather')}</span><span>{t('col.snow')}</span><span>{t('col.wind')}</span><span>{t('col.compare')}</span></div>
-        {sortedResorts(resorts,entries,sort,now).map((resort,index)=>{
+        {visible.length===0&&<p className="muted empty-search">{t('explore.noMatch')}</p>}
+        {visible.map((resort,index)=>{
           const entry=entries[resort.id],d=entry?.data;
           const snow=snowReading(entry,now,{keepWhileLoading:true,lang});
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
@@ -54,7 +59,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
               <div className="report-metric"><span className="mobile-label">{t('col.wind')}</span><strong>{readMetric(d?.windSpeed,wind)}</strong><span>{d?.liftWarning?t('windWarning'):''}</span></div>
               <label className="compare-check"><input type="checkbox" checked={selected.includes(resort.id)} onChange={()=>toggle(resort.id)} aria-label={t('compare.aria',{name:shortName(resort)})}/><span>{t('compare.select')}</span></label>
             </div>
-            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{t('piste.network',{km:resort.slopes.total_km})} <span className="muted">{t('reference')}</span></span><button className="text-link" onClick={()=>onSelect(resort)}>{t('resort.info')}</button></div>
+            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{resort.slopes?<>{t('piste.network',{km:resort.slopes.total_km})} <span className="muted">{t('reference')}</span></>:<span className="muted">{t('piste.unknown')}</span>}</span><button className="text-link" onClick={()=>onSelect(resort)}>{t('resort.info')}</button></div>
           </article>
         })}
         <div className="report-footnote"><p>{t('photos.note')}</p>
@@ -82,7 +87,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
       <header><h2>{t('compare.section')}</h2><button className="text-link" onClick={()=>setSelected([])}>{t('compare.clear')}</button></header>
       <div className="table-scroll" tabIndex={0} aria-label={t('compare.scroll')}><table><thead><tr><th scope="col">{t('compare.feature')}</th>{comparison.map(r=><th key={r.id} scope="col">{shortName(r)}</th>)}</tr></thead><tbody>
         {metrics.map(([label,read])=><tr key={label}><th scope="row">{label}</th>{comparison.map(r=><td key={r.id}>{read(r,entries[r.id]?.data,entries[r.id])}</td>)}</tr>)}
-        <tr><th scope="row">{t('m.distribution')}</th>{comparison.map(r=><td key={r.id}><Difficulty slopes={r.slopes}/></td>)}</tr>
+        <tr><th scope="row">{t('m.distribution')}</th>{comparison.map(r=><td key={r.id}>{r.slopes?<Difficulty slopes={r.slopes}/>:'—'}</td>)}</tr>
         <tr><th scope="row">{t('m.source')}</th>{comparison.map(r=><td key={r.id}><WeatherSource entry={entries[r.id]} now={now}/></td>)}</tr>
       </tbody></table></div>
     </section>}
