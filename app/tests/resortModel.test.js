@@ -10,7 +10,7 @@ const entry = depth => ({ data: { snowDepth: depth, snowSource: 'MGM', lastUpdat
 test('level and distance rank using the shared reference data', () => {
   assert.equal(rankResorts(resorts, profile).results[0].resort.id, 'uludag');
   assert.equal(rankResorts(resorts, {...profile, priority: 'distance'}).results[0].resort.id, 'erciyes');
-  assert.equal(rankResorts(resorts, profile).results.length, resorts.length);
+  assert.equal(rankResorts(resorts, profile).results.length, resorts.filter(r => r.slopes).length);
   assert.ok(resorts.length >= 6);
 });
 test('snow is used only when every resort has comparable recent measurements', () => {
@@ -141,4 +141,19 @@ test('snow ranking uses model estimates only when every resort has the same kind
   assert.ok(ranked.results[0].reasons.includes('Model kar tahmini: 300 cm'));
   entries.uludag = entry(500);
   assert.equal(rankResorts(resorts, {...profile, priority:'snow'}, entries, now).snowUsed, false);
+});
+
+test('resorts without piste data are left out of the ranking and listed separately', () => {
+  const ranked = rankResorts(resorts, profile);
+  assert.ok(ranked.results.every(({ resort }) => resort.slopes));
+  assert.equal(ranked.results.length + ranked.unranked.length, resorts.length);
+  assert.ok(ranked.unranked.some(resort => resort.id === 'ergan'));
+});
+
+test('every resort has an MGM station and coordinates', () => {
+  for (const resort of resorts) {
+    assert.ok(Number.isInteger(resort.mgm_ist_no), resort.id);
+    assert.ok(resort.lat > 35 && resort.lat < 43 && resort.lon > 25 && resort.lon < 45, resort.id);
+  }
+  assert.equal(new Set(resorts.map(r => r.id)).size, resorts.length);
 });

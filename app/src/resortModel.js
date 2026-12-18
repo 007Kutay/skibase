@@ -112,9 +112,12 @@ export function sortedResorts(resorts, entries = {}, sort = 'default', now = Dat
   });
 }
 
-export function rankResorts(resorts, profile, entries = {}, now = Date.now(), lang = 'tr') {
+export function rankResorts(allResorts, profile, entries = {}, now = Date.now(), lang = 'tr') {
   const level = LEVELS.find(item => item.id === profile.level);
-  if (!level || !PRIORITIES.some(item => item.id === profile.priority)) return { results: [], snowUsed: false };
+  if (!level || !PRIORITIES.some(item => item.id === profile.priority)) return { results: [], snowUsed: false, unranked: [] };
+  // Pist dağılımı bilinmeyen merkezler puanlanamaz; sıralamaya alınmaz, ayrıca listelenir.
+  const resorts = allResorts.filter(resort => resort.slopes);
+  const unranked = allResorts.filter(resort => !resort.slopes);
   const readings = resorts.map(resort => snowReading(entries[resort.id], now));
   const snows = readings.map(reading => reading.value);
   // Kar ancak bütün merkezlerde güncel ve aynı türden (hepsi MGM ya da hepsi model) veri varsa kullanılır.
@@ -142,7 +145,7 @@ export function rankResorts(resorts, profile, entries = {}, now = Date.now(), la
   results.forEach(result => {
     if (countByScore.get(result.score) > 1) result.reasons.push(translate(lang, 'reason.tie'));
   });
-  return { results, snowUsed };
+  return { results, snowUsed, unranked };
 }
 
 export { suggestEquipment } from './equipmentCatalog.js';
