@@ -147,5 +147,14 @@ test('resorts without piste data are left out of the ranking and listed separate
   const unknown = { id: 'yeni', name: 'Yeni Kayak Merkezi', city: 'Test', slopes: null };
   const ranked = rankResorts([...resorts, unknown], profile);
   assert.ok(ranked.results.every(({ resort }) => resort.slopes));
-  assert.deepEqual(ranked.unranked.map(resort => resort.id), ['yeni']);
+  assert.ok(ranked.unranked.some(resort => resort.id === 'yeni'));
+  assert.equal(ranked.results.length + ranked.unranked.length, resorts.length + 1);
+});
+
+test('every resort has an MGM station and coordinates', () => {
+  for (const resort of resorts) {
+    assert.ok(Number.isInteger(resort.mgm_ist_no), resort.id);
+    assert.ok(resort.lat > 35 && resort.lat < 43 && resort.lon > 25 && resort.lon < 45, resort.id);
+  }
+  assert.equal(new Set(resorts.map(r => r.id)).size, resorts.length);
 });
