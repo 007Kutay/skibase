@@ -35,8 +35,8 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
       <section className="plain-section detail-trails">
         <h2>{t('detail.trails')}</h2>
         <p className="warning-text">{t('detail.trailsWarning')}</p>
-        <p className="section-label">{t('detail.network')} · <strong>{r.slopes.total_km} km</strong></p>
-        <Difficulty slopes={r.slopes}/>
+        {r.slopes?<><p className="section-label">{t('detail.network')} · <strong>{r.slopes.total_km} km</strong></p>
+        <Difficulty slopes={r.slopes}/></>:<p className="muted">{t('detail.noPiste')}</p>}
         <p className="muted small">{t('detail.reference')}</p>
         <h3>{t('detail.operator')}</h3><PisteSources resort={r}/>
         <h3>{t('detail.location')}</h3>

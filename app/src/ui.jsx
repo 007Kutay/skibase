@@ -30,6 +30,7 @@ export function PhotoCredit({ resort }) {
   return <span>{photoDescription(photo, lang)} · {t('photo.shot')}: {photo.year} · {t('photo.by')}: {photo.author} · {t('photo.license')}: <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a> {t('photo.resized')} · <a href={photo.source} target="_blank" rel="noopener noreferrer">{t('photo.source')}</a></span>;
 }
 export function Difficulty({ slopes }) {
+  if (!slopes) return null;
   const { t, lang } = useI18n();
   return <div className="difficulty">
     <div className="difficulty-bar" aria-hidden="true">
