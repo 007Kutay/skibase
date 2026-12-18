@@ -80,6 +80,16 @@ Merkez fotoğrafları Wikimedia Commons'tan alındı. Küçültülüp WebP'ye ç
 | Kartalkaya | Ozge Utan | CC BY 2.0 | 2011 |
 | Sarıkamış | Gürsoy Solmaz | CC BY-SA 4.0 | 2020 |
 | Kartepe | Kocaeligönüllüsü | CC BY-SA 4.0 | 2011 |
+| Saklıkent | Dogukansahil | CC BY-SA 4.0 | 2020 |
+| Hesarek | 12Bingol12 | CC BY-SA 4.0 | 2021 |
+| Nemrut | Herbert Frank | CC BY 2.0 | 2018 |
+| Kümbet | Zeynel Cebeci | CC BY-SA 4.0 | 2019 |
+| Zigana | Hamdigumus | CC0 | 2014 |
+| Davraz | Isparta (Turkish Wikipedia) | Public domain | 2006 |
+| Bozdağ | ggfahri | CC BY-SA 3.0 | — |
+| Yedikuyular | Zkarapatlak | CC BY-SA 4.0 | 2023 |
+| Ilgaz | Berna Dede | CC BY-SA 4.0 | 2019 |
+| Akdağ | BerkeKat | CC BY-SA 4.0 | 2025 |
 
 Kaynak sayfaları uygulamada ve [tasarım rehberinde](../planlama/AI_SLOP_TASARIM_REHBERI.md) listelidir.
 
