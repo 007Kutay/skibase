@@ -22,10 +22,10 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
       return snow.value==null?snow.label:readMetric(snow.value,'cm')+' · '+snow.label;
     }],
     [t('m.wind'), (r,d)=>readMetric(d?.windSpeed,wind)],
-    [t('m.network'), r=>r.slopes.total_km+' km'],
-    [t('m.easy'),r=>percent(lang, r.slopes.green_blue_percent)],
-    [t('m.medium'),r=>percent(lang, r.slopes.red_percent)],
-    [t('m.hard'),r=>percent(lang, r.slopes.black_percent)],
+    [t('m.network'), r=>r.slopes?r.slopes.total_km+' km':'—'],
+    [t('m.easy'),r=>r.slopes?percent(lang, r.slopes.green_blue_percent):'—'],
+    [t('m.medium'),r=>r.slopes?percent(lang, r.slopes.red_percent):'—'],
+    [t('m.hard'),r=>r.slopes?percent(lang, r.slopes.black_percent):'—'],
     [t('m.status'),()=> t('m.notVerified')],
   ];
   return <div className="explore" aria-label={t('explore.label')}>
@@ -54,7 +54,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
               <div className="report-metric"><span className="mobile-label">{t('col.wind')}</span><strong>{readMetric(d?.windSpeed,wind)}</strong><span>{d?.liftWarning?t('windWarning'):''}</span></div>
               <label className="compare-check"><input type="checkbox" checked={selected.includes(resort.id)} onChange={()=>toggle(resort.id)} aria-label={t('compare.aria',{name:shortName(resort)})}/><span>{t('compare.select')}</span></label>
             </div>
-            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{t('piste.network',{km:resort.slopes.total_km})} <span className="muted">{t('reference')}</span></span><button className="text-link" onClick={()=>onSelect(resort)}>{t('resort.info')}</button></div>
+            <div className="report-secondary"><WeatherSource entry={entry} now={now}/><span className="report-piste">{resort.slopes?<>{t('piste.network',{km:resort.slopes.total_km})} <span className="muted">{t('reference')}</span></>:<span className="muted">{t('piste.unknown')}</span>}</span><button className="text-link" onClick={()=>onSelect(resort)}>{t('resort.info')}</button></div>
           </article>
         })}
         <div className="report-footnote"><p>{t('photos.note')}</p>
@@ -82,7 +82,7 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
       <header><h2>{t('compare.section')}</h2><button className="text-link" onClick={()=>setSelected([])}>{t('compare.clear')}</button></header>
       <div className="table-scroll" tabIndex={0} aria-label={t('compare.scroll')}><table><thead><tr><th scope="col">{t('compare.feature')}</th>{comparison.map(r=><th key={r.id} scope="col">{shortName(r)}</th>)}</tr></thead><tbody>
         {metrics.map(([label,read])=><tr key={label}><th scope="row">{label}</th>{comparison.map(r=><td key={r.id}>{read(r,entries[r.id]?.data,entries[r.id])}</td>)}</tr>)}
-        <tr><th scope="row">{t('m.distribution')}</th>{comparison.map(r=><td key={r.id}><Difficulty slopes={r.slopes}/></td>)}</tr>
+        <tr><th scope="row">{t('m.distribution')}</th>{comparison.map(r=><td key={r.id}>{r.slopes?<Difficulty slopes={r.slopes}/>:'—'}</td>)}</tr>
         <tr><th scope="row">{t('m.source')}</th>{comparison.map(r=><td key={r.id}><WeatherSource entry={entries[r.id]} now={now}/></td>)}</tr>
       </tbody></table></div>
     </section>}

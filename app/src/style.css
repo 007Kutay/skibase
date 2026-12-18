@@ -396,3 +396,6 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
   .equipment-guide,.comparison-section { padding-left:14px; padding-right:14px; }
   .report-table,.comparison-section,.plain-section,.match-result,.feedback-form,.equipment-guide,.report-sidebar,.detail-conditions { border-radius:var(--radius-md); }
 }
+
+/* SKB-115: pist dağılımı bilinmeyen merkezler için not */
+.unranked-note { margin:10px 0 4px; }
