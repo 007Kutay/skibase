@@ -2,9 +2,9 @@
 // birinde geçen gerçek bir fiyattır; tahmin ya da hesaplanmış değer yoktur.
 // Fiyat bulunamayan kalem null bırakılır ve ekranda "fiyat bulunamadı" yazar.
 // Fiyatlar dükkâna, ekipman kalitesine ve zirve/şehir konumuna göre değişir.
-// Son araştırma: 17.12.2026.
+// Son araştırma: 18.12.2026.
 
-export const RESEARCHED_AT = '17.12.2026';
+export const RESEARCHED_AT = '18.12.2026';
 
 // Kalem sırası ekrandaki sıradır. set: true olanlar "ana ekipman" seçimidir (biri seçilir).
 export const RENTAL_ITEMS = [
@@ -50,7 +50,7 @@ export const RENTAL_PRICES = {
     sources: [
       { label: 'Gezimaris, 2026–2027 (kent merkezli işletme listesi)', url: 'https://gezimaris.com/palandoken-kayak-merkezi/' },
       { label: 'Erzurum Kayak Kiralama fiyat listesi', url: 'https://www.erzskirental.com/' },
-      { label: 'Milli İrade, Ocak 2026', url: 'https://www.milliirade.com/erzurum-palandoken-kayak-ekipmani-2026-kiralama-ucretleri' },
+      { label: 'Milli İrade, Ocak 2026 (2026 kiralama ücretleri)', url: 'https://www.milliirade.com/erzurum-palandoken-kayak-ekipmani-2026-kiralama-ucretleri' },
       { label: 'Kamp Yerleri, 2025–2026 tarifesi', url: 'https://www.kampyerleri.org/erzurum-palandoken-kayak-merkezi-2026-kayak-kiralama-fiyatlari-palandoken-kayak-merkezi-kayak-kiralama-ucretleri/' },
     ],
   },
@@ -85,6 +85,70 @@ export const RENTAL_PRICES = {
       { label: 'Kocaeli Denge, Aralık 2026', url: 'https://www.kocaelidenge.com/haber/29288789/kartepe-kayak-merkezinde-5-gunun-4unde-kar-skipass-fiyatlari-2026-2027' },
       { label: 'Kocaeli TV, 2026 fiyat listesi', url: 'https://www.kocaelitv.com.tr/kartepede-guncel-fiyatlar-ne-durumda' },
       { label: 'Kamp Yerleri, 2025–2026 tarifesi', url: 'https://www.kampyerleri.org/kocaeli-kartepe-kayak-merkezi-2026-kayak-takimi-kiralama-fiyatlari-kartepe-kayak-merkezi-kayak-kiralama-ucretleri/' },
+    ],
+  },
+  ergan: {
+    season: '2026/27',
+    prices: { skiSet: r(1000), boardSet: r(1100), boots: r(350), helmet: r(300), goggles: r(250), jacket: r(400), pants: r(400), gloves: null },
+    note: "Kayak + bot 1.000 TL; baton ayrıca 150 TL. Snowboard takımı = tahta 750 TL + bot 350 TL (resmi tarifede ayrı ayrı).",
+    noteEn: 'Skis + boots 1,000 TL; poles are 150 TL extra. Snowboard set = board 750 TL + boots 350 TL (listed separately in the official tariff).',
+    sources: [
+      { label: 'Erzincan Net, Aralık 2026 (resmi tarife)', url: 'https://www.erzincannet.com/ergan-daginda-2026-gondol-kayak-ve-ekipman-ucretleri-belli-oldu-iste-fiyat-listesi' },
+      { label: 'Doğu Gazetesi, Aralık 2026', url: 'https://www.dogugazetesi.com/erganda-kayak-uludagin-yari-fiyatina' },
+      { label: 'Kelkit Vadisi, Aralık 2026', url: 'https://kelkitvadisi.com.tr/haber/15942-erzincan-ergan-dagi-kayak-sezonu-2026-fiyatlari-aciklandi' },
+    ],
+  },
+  davraz: {
+    season: '2025/26',
+    prices: { skiSet: r(400, 1000), boardSet: r(500, 1000), boots: null, helmet: null, goggles: null, jacket: r(200, 300), pants: r(200, 300), gloves: null },
+    note: "2026–27 kiralama listesi henüz yok. Şehirdeki dükkânlar dağdakilerden ucuz; bir işletmede mont + pantolon takımı 750 TL.",
+    noteEn: 'No 2026–27 rental list yet. Shops in the city are cheaper than on the mountain; one shop rents jacket + trousers for 750 TL.',
+    sources: [
+      { label: 'Milli İrade, Ocak 2026 (2026 kiralama ücretleri)', url: 'https://www.milliirade.com/isparta-davraz-kayak-ekipmani-2026-kiralama-ucretleri' },
+      { label: 'Yolcu360, 2026 fiyatları', url: 'https://yolcu360.com/blog/davraz-kayak-merkezi-isparta/' },
+      { label: 'Demokrat Gazetesi, 2026 (geçen sezon ortalaması)', url: 'https://www.demokrat32.com/isparta-davraz-kayak-merkezi-ne-zaman-acilacak-davraz-kayak-merkezi-giris-fiyatlari-ne-kadar' },
+    ],
+  },
+  ilgaz: {
+    season: '2025/26',
+    prices: { skiSet: r(600, 1500), boardSet: r(700, 1500), boots: null, helmet: r(300), goggles: null, jacket: r(800), pants: r(800), gloves: null },
+    note: "Üst sınır Yurduntepe kayak odasının tarifesi; tam kıyafet takımı orada 1.200 TL. 2026–27 listesi henüz yok.",
+    noteEn: 'The upper limit is the Yurduntepe ski room tariff, where a full clothing set is 1,200 TL. No 2026–27 list yet.',
+    sources: [
+      { label: 'Eleman.net, Yurduntepe 2026 kiralama fiyatları', url: 'https://www.eleman.net/is-rehberi/maaslar-ve-ucretler/ilgaz-yurduntepe-kayak-merkezi-fiyatlari-h19317' },
+      { label: 'Kastamonu İstiklal, 2026', url: 'https://www.kastamonuistiklal.com/kastamonu-yurduntepede-kayak-keyfinin-maliyeti-ne-kadar' },
+      { label: 'Yolcu360, Ilgaz 2026 fiyatları', url: 'https://yolcu360.com/blog/ilgaz-kayak-merkezi/' },
+    ],
+  },
+  yedikuyular: {
+    season: '2026/27',
+    prices: { skiSet: r(750), boardSet: r(850), boots: null, helmet: r(150), goggles: r(150), jacket: r(450), pants: r(450), gloves: r(150) },
+    note: "Mont + pantolon takımı 800 TL. Tesis Kahramanmaraş Büyükşehir Belediyesi işletmesi.",
+    noteEn: 'Jacket + trousers together cost 800 TL. Run by Kahramanmaraş Metropolitan Municipality.',
+    sources: [
+      { label: 'Maraş Manşet, Aralık 2026 (2026–27 tarifesi)', url: 'https://www.marasmanset.com/yedikuyular-kayak-merkezinin-guncel-fiyat-tarifesi' },
+      { label: 'Maraş Bugün, Aralık 2026', url: 'https://www.marasbugun.com.tr/kahramanmarasta-kayak-yapmak-isteyenler-dikkat-iste-yedikuyularin-guncel-fiyat-listesi' },
+    ],
+  },
+  cambasi: {
+    season: '2025/26',
+    prices: { skiSet: r(1000), boardSet: r(1200, 1250), boots: r(600), helmet: null, goggles: null, jacket: null, pants: r(400), gloves: null },
+    note: "2026–27'de skipass ücretlerine zam yapılmadı; kiralama tarifesi henüz açıklanmadı. Salopet + mont 600 TL.",
+    noteEn: 'Ski pass prices were not raised for 2026–27; the rental tariff has not been announced yet. Bib trousers + jacket 600 TL.',
+    sources: [
+      { label: 'Kamp Yerleri, Çambaşı 2026 fiyatları', url: 'https://www.kampyerleri.org/ordu-cambasi-kayak-merkezi-2026-skipass-fiyatlari-cambasi-kayak-merkezi-2026-ucretleri/' },
+      { label: 'Gezgin Sitesi, Çambaşı 2026', url: 'https://gezginsitesi.com/ordu-cambasi-kayak-merkezi-fiyatlari-otelleri-nerede-iletisim/' },
+      { label: 'Ünye Kent, Aralık 2026 (skipass)', url: 'https://unyekent.com/haber/cambasi-kayak-merkezinde-skipass-fiyatlarina-zam-yapilmadi-74088' },
+    ],
+  },
+  akdag: {
+    season: '2025/26',
+    prices: { skiSet: r(400), boardSet: r(400), boots: null, helmet: null, goggles: null, jacket: r(200), pants: r(200), gloves: null },
+    note: "Önceki sezonun tarifesi; 2026–27 kiralama ücretleri henüz açıklanmadı.",
+    noteEn: "Last season's tariff; 2026–27 rental prices have not been announced yet.",
+    sources: [
+      { label: 'Samsun Gazetesi, Aralık 2026', url: 'https://www.samsungazetesi.com/samsunda-akdag-kayak-merkezinin-ucretleri-merak-konusu' },
+      { label: 'Gerçek Taraf, Aralık 2026', url: 'https://www.gercektaraf.com.tr/ladik-akdag-kayak-merkezi-ne-zaman-acilacak-otobus-saatleri-ve-fiyatlar' },
     ],
   },
 };
