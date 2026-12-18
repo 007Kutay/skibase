@@ -10,7 +10,7 @@ test('measurement parsing distinguishes missing from real zero', () => {
 test('MGM missing measurements and unknown observation time are not fabricated', async t => {
   t.mock.method(globalThis, 'fetch', async url => String(url).includes('sondurumlar')
     ? json([{sicaklik:-9999, ruzgarHiz:0, karYukseklik:-9999}])
-    : json([{tarihGun1:'2026-12-16', enDusukGun1:null, enYuksekGun1:0}]));
+    : json([{tarihGun1:new Date().toISOString().slice(0,10), enDusukGun1:null, enYuksekGun1:0}]));
   const result = await getWeatherData(1, 2, 3, 4);
   assert.equal(result.success,true);
   assert.equal(result.data.temperature,null);
