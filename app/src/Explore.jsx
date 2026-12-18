@@ -11,6 +11,9 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
   const wind = t('unit.wind');
   const [selected,setSelected]=useState([]);
   const [sort,setSort]=useState('default');
+  const [query,setQuery]=useState('');
+  const norm=v=>v.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  const visible=sortedResorts(resorts,entries,sort,Date.now()).filter(r=>!query.trim()||norm(shortName(r)+' '+r.city).includes(norm(query.trim())));
   const comparisonRef=useRef(null);
   const now=Date.now();
   const toggle=id=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
@@ -36,11 +39,13 @@ export default function Explore({ resorts, entries, onSelect, onMatch, loading, 
     <div className="report-layout">
       <section className="report-table" aria-labelledby="report-title">
         <div className="report-toolbar">
-          <h2 id="report-title">{t('explore.resorts')} <span className="muted">· {resorts.length}</span></h2>
+          <h2 id="report-title">{t('explore.resorts')} <span className="muted">· {query.trim()?visible.length+' / '+resorts.length:resorts.length}</span></h2>
+          <label className="search-control"><span className="visually-hidden">{t('explore.search')}</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('explore.searchPh')}/></label>
           <label className="sort-control">{t('explore.sort')} <select value={sort} onChange={event=>setSort(event.target.value)}>{SORTS.map(id=><option key={id} value={id}>{t('sort.'+id)}</option>)}</select></label>
         </div>
         <div className="report-columns" aria-hidden="true"><span>{t('col.resort')}</span><span>{t('col.weather')}</span><span>{t('col.snow')}</span><span>{t('col.wind')}</span><span>{t('col.compare')}</span></div>
-        {sortedResorts(resorts,entries,sort,now).map((resort,index)=>{
+        {visible.length===0&&<p className="muted empty-search">{t('explore.noMatch')}</p>}
+        {visible.map((resort,index)=>{
           const entry=entries[resort.id],d=entry?.data;
           const snow=snowReading(entry,now,{keepWhileLoading:true,lang});
           return <article className={'report-row'+(selected.includes(resort.id)?' is-selected':'')} key={resort.id}>
