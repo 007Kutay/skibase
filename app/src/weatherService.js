@@ -1,3 +1,5 @@
+import { observationTimeStatus } from './resortModel.js';
+
 // MGM (Meteoroloji Genel Müdürlüğü) Hadise Kodları Sözlüğü
 const mgmHadiseCodes = {
   'A': 'Açık',
@@ -320,6 +322,38 @@ export async function getOpenMeteoBatch(resorts) {
   }));
 }
 
+// Kayak istasyonlarının çoğu yalnızca kar ölçer; sıcaklık ve rüzgâr -9999 gelir.
+// Eksik alanlar aynı merkezin Open-Meteo model değeriyle doldurulur ve
+// `modelFields` ile işaretlenir; ekranda kaynak satırında belirtilir.
+// MGM ölçümü 24 saatten eskiyse ya da zamanı yoksa istasyon kullanılmaz, model gösterilir.
+export function mergeStationWithModel(station, model, now = Date.now()) {
+  if (!model) return station;
+  if (observationTimeStatus(station.lastUpdated, now).status !== 'fresh') return model;
+  const merged = { ...station };
+  const modelFields = [];
+  if (merged.temperature == null && model.temperature != null) { merged.temperature = model.temperature; modelFields.push('temperature'); }
+  if (merged.windSpeed == null && model.windSpeed != null) {
+    merged.windSpeed = model.windSpeed;
+    merged.liftWarning = model.liftWarning;
+    merged.warningMessage = model.warningMessage;
+    modelFields.push('windSpeed');
+  }
+  const unknown = !merged.weatherDescription || merged.weatherDescription === 'Bilinmiyor';
+  if (unknown && model.weatherDescription) {
+    merged.weatherDescription = model.weatherDescription;
+    merged.weatherCode = model.weatherCode;
+    modelFields.push('weatherDescription');
+  }
+  if (merged.snowDepth == null && model.snowDepth != null) {
+    merged.snowDepth = model.snowDepth;
+    merged.snowDepthText = model.snowDepthText;
+    merged.snowSource = model.snowSource;
+    modelFields.push('snowDepth');
+  }
+  if (modelFields.length) merged.modelFields = modelFields;
+  return merged;
+}
+
 // Publish model data as soon as it arrives; a slow or failed MGM call never
 // blocks the first useful result. Verified station data supersedes the model.
 // `previous` holds the data currently on screen, keyed by resort id. A resort
@@ -344,7 +378,9 @@ export async function loadResortWeather(resorts, publish, previous = {}) {
       async () => (await modelPromise)[resort.id]);
     if (mgm?.success) {
       preferred.add(resort.id);
-      publish(resort.id, mgm);
+      const model = (await modelPromise)[resort.id];
+      const data = mergeStationWithModel(mgm.data, model);
+      publish(resort.id, { ...mgm, data });
       return;
     }
     const models = await modelPublished;
