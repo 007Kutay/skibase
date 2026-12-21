@@ -408,3 +408,9 @@ h3 { font-size:15px;font-weight:750;line-height:1.35; }
 .search-control input:focus-visible { outline:2px solid var(--focus); outline-offset:1px; }
 .empty-search { padding:20px 18px; }
 @media (max-width:640px){ .search-control { order:3; max-width:none; flex-basis:100%; } }
+
+/* Skipass */
+.skipass-card{margin:0 0 24px;padding:16px 18px;border:1px solid var(--line, #d3dce8);border-radius:14px;}
+.skipass-card h3{margin:0 0 6px;}
+.skipass-price{margin:0 0 6px;font-size:1.05rem;}
+.skipass-price strong{font-size:1.4rem;}

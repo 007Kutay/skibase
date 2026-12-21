@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { ACTION, PisteSources, WeatherSource, Difficulty, PhotoCredit, ResortImage, SeasonIcon, photoDescription, readMetric } from './ui.jsx';
+import { SKIPASS_PRICES, SKIPASS_RESEARCHED_AT } from './skipassPrices.js';
 import { RENTAL_ITEMS, RENTAL_PRICES, RESEARCHED_AT, breakEvenDays, rentalEstimate } from './rentalPrices.js';
 import { locale, percent, useI18n } from './i18n.js';
 import { resortPhotos } from './resortPhotos.js';
@@ -45,12 +46,28 @@ export default function ResortDetail({selectedResort:r, entry, refresh, loading,
       </section>
       <section className="plain-section">
         <h2>{t('detail.rental')}</h2>
+        <SkipassCard resortId={r.id}/>
         <RentalCalculator resortId={r.id}/>
         <button className="primary-action" onClick={onMatch}>{t('detail.findGear')}</button>
         <div className="retail-reference"><h3>{t('detail.retail')}</h3><p className="muted small">{t('detail.retailNote')}</p><ul className="link-list">{RETAIL_CATEGORIES.map(item=><li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{tp(item.name)}</a></li>)}</ul></div>
       </section>
     </div>
   </div>;
+}
+
+function SkipassCard({ resortId }) {
+  const { lang, t } = useI18n();
+  const data = SKIPASS_PRICES[resortId];
+  if (!data) return <section className="skipass-card"><h3>{t('pass.title')}</h3><p className="muted">{t('pass.none')}</p></section>;
+  const money=v=>v.toLocaleString(locale(lang));
+  const price=data.price.min===data.price.max?money(data.price.min)+' ₺':money(data.price.min)+' – '+money(data.price.max)+' ₺';
+  return <section className="skipass-card" aria-labelledby="skipass-title">
+    <h3 id="skipass-title">{t('pass.title')}</h3>
+    <p className="skipass-price"><strong>{price}</strong> <span>{data.kind==='day'?t('pass.day'):t('pass.rides',{n:data.rides})}</span></p>
+    <p className="muted small">{t('pass.season',{season:data.season})} · {lang==='en'?data.noteEn:data.note}</p>
+    <p className="muted small">{t('pass.disclaimer',{date:SKIPASS_RESEARCHED_AT})}</p>
+    <details className="rent-sources"><summary>{t('rent.sources')}</summary><ul>{data.sources.map(src=><li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label} ↗</a></li>)}</ul></details>
+  </section>;
 }
 
 function RentalCalculator({ resortId }) {
