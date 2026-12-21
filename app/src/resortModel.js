@@ -63,6 +63,7 @@ export function weatherSourceText(entry, now = Date.now(), lang = 'tr') {
   if (timestamp !== null) parts.push(formatDate(timestamp, lang));
   const label = timeLabel(status, lang);
   if (label) parts.push(label);
+  if (entry.data.modelFields?.length) parts.push(translate(lang, 'src.modelFill'));
   if (entry.error) parts.push(translate(lang, 'src.refreshFailed'));
   else if (entry.loading) parts.push(translate(lang, 'src.refreshing'));
   return parts.join(' · ');

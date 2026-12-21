@@ -75,7 +75,7 @@ test('MGM station supersedes model while preserving a shared model forecast when
   const updates=[];
   t.mock.method(globalThis,'fetch',async url=>{
     if(String(url).startsWith('https://api.open-meteo.com')) return json({current:{temperature_2m:-2,wind_speed_10m:1,weather_code:0,time:'2026-12-16T12:00'},utc_offset_seconds:10800,daily:{time:['2026-12-16','2026-12-17'],temperature_2m_min:[-3,-4],temperature_2m_max:[0,1],weather_code:[0,1]}});
-    if(String(url).includes('sondurumlar')) return json([{sicaklik:-1,ruzgarHiz:0,karYukseklik:10,veriZamani:'2026-12-16T09:30:00Z'}]);
+    if(String(url).includes('sondurumlar')) return json([{sicaklik:-1,ruzgarHiz:0,karYukseklik:10,veriZamani:new Date().toISOString()}]);
     return new Response('',{status:404});
   });
   await loadResortWeather(resort,(id,result)=>updates.push(result.data));
@@ -95,7 +95,7 @@ test('a refresh keeps on-screen MGM data until the station answers, and falls ba
     const u = String(url);
     if (u.startsWith('https://api.open-meteo.com')) return json([model(-2), model(-5)]);
     await stationGate;
-    if (u.includes('sondurumlar?istno=1')) return json([{sicaklik:-6, ruzgarHiz:10, karYukseklik:40, veriZamani:'2026-12-16T12:00:00Z'}]);
+    if (u.includes('sondurumlar?istno=1')) return json([{sicaklik:-6, ruzgarHiz:10, karYukseklik:40, veriZamani:new Date().toISOString()}]);
     return new Response('', {status:503});
   });
   const updates = [];
@@ -120,4 +120,31 @@ test('an outdated MGM forecast (e.g. from 2017) is ignored in favour of the mode
   assert.equal(result.data.snowDepth, 60);
   assert.equal(result.data.forecastSource, 'Open-Meteo');
   assert.equal(result.data.forecast[0].date, '2026-12-18');
+});
+
+test('a snow-only MGM station keeps its snow reading and takes missing temperature and wind from the model', async () => {
+  const { mergeStationWithModel } = await import('../src/weatherService.js');
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const station = { temperature:null, windSpeed:null, weatherDescription:'Bilinmiyor', snowDepth:86, snowSource:'MGM', dataSource:'MGM İstasyon', lastUpdated:'2026-12-21T09:00:00Z', liftWarning:false };
+  const model = { temperature:'-4.2', windSpeed:'45.0', weatherDescription:'Hafif Kar', weatherCode:71, snowDepth:50, snowSource:'Open-Meteo', liftWarning:true, warningMessage:'Rüzgar yüksek, liftler kapanabilir', dataSource:'Open-Meteo (Model)' };
+  const merged = mergeStationWithModel(station, model, now);
+  assert.equal(merged.dataSource, 'MGM İstasyon');
+  assert.equal(merged.snowDepth, 86);
+  assert.equal(merged.snowSource, 'MGM');
+  assert.equal(merged.temperature, '-4.2');
+  assert.equal(merged.windSpeed, '45.0');
+  assert.equal(merged.liftWarning, true);
+  assert.equal(merged.weatherDescription, 'Hafif Kar');
+  assert.deepEqual(merged.modelFields, ['temperature','windSpeed','weatherDescription']);
+});
+
+test('a stale or undated MGM reading is replaced by the model instead of showing dashes', async () => {
+  const { mergeStationWithModel } = await import('../src/weatherService.js');
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const model = { temperature:'-1.0', dataSource:'Open-Meteo (Model)' };
+  assert.equal(mergeStationWithModel({ temperature:'2.0', lastUpdated:'2026-12-18T09:00:00Z' }, model, now), model);
+  assert.equal(mergeStationWithModel({ temperature:'2.0', lastUpdated:null }, model, now), model);
+  const full = { temperature:'2.0', windSpeed:'5.0', weatherDescription:'Açık', snowDepth:30, lastUpdated:'2026-12-21T11:00:00Z' };
+  assert.equal(mergeStationWithModel(full, model, now).modelFields, undefined);
+  assert.equal(mergeStationWithModel(full, undefined, now), full);
 });
